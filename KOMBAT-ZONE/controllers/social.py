@@ -1,0 +1,88 @@
+import os
+import uuid
+from flask import Response, current_app, flash, redirect, render_template, request, session, url_for
+from werkzeug.utils import secure_filename
+from models.database import Comentario, Curtida, Personagem, Post, db
+
+ALLOWED = {"png", "jpg", "jpeg", "gif"}
+
+
+def init_app(app):
+    @app.route("/media/<filename>")
+    def media_upload(filename):
+        post = Post.query.filter_by(imagem=filename).first_or_404()
+        if post.imagem_binario:
+            return Response(post.imagem_binario, mimetype=post.imagem_mime or "application/octet-stream")
+        return redirect(url_for("static", filename=f"uploads/{filename}"))
+
+    @app.route("/feed")
+    def kombat_zone():
+        posts = Post.query.order_by(Post.data_post.desc()).all()
+        personagens = Personagem.query.order_by(Personagem.id.asc()).all()
+        uid = session.get("usuario_id")
+        curtidas = {item.post_id for item in Curtida.query.filter_by(usuario_id=uid).all()} if uid else set()
+        imagens_personagens = {p.id: p.nome.lower().replace(" ", "-") for p in personagens}
+        return render_template("feed_mk.html", posts=posts, personagens=personagens, curtidas=curtidas,
+                               imagens_personagens=imagens_personagens)
+
+    @app.route("/publicar", methods=["POST"])
+    def publicar():
+        texto = request.form.get("legenda", "").strip()[:1000]
+        personagem_id = request.form.get("personagem_id", type=int)
+        personagem = db.session.get(Personagem, personagem_id) if personagem_id else None
+        arquivo = request.files.get("file")
+        filename = None
+        imagem_binario = None
+        imagem_mime = None
+        if arquivo and arquivo.filename:
+            original = secure_filename(arquivo.filename)
+            ext = original.rsplit(".", 1)[-1].lower() if "." in original else ""
+            if ext not in ALLOWED:
+                flash("Formato inválido. Use PNG, JPG, JPEG ou GIF.", "danger")
+                return redirect(url_for("kombat_zone"))
+            filename = f"{uuid.uuid4()}.{ext}"
+            imagem_binario = arquivo.read()
+            imagem_mime = arquivo.mimetype or f"image/{ext}"
+            arquivo.stream.seek(0)
+            os.makedirs(current_app.config["UPLOAD_FOLDER"], exist_ok=True)
+            arquivo.save(os.path.join(current_app.config["UPLOAD_FOLDER"], filename))
+        if not texto and not filename:
+            flash("Adicione uma legenda ou uma imagem para publicar.", "warning")
+            return redirect(url_for("kombat_zone"))
+        db.session.add(Post(imagem=filename, imagem_mime=imagem_mime, imagem_binario=imagem_binario, legenda=texto or None, usuario_id=session["usuario_id"], personagem_id=personagem.id if personagem else None))
+        db.session.commit()
+        flash("Publicação lançada na Kombat Zone.", "success")
+        return redirect(url_for("kombat_zone"))
+
+    @app.route("/curtir/<int:post_id>", methods=["POST"])
+    def curtir(post_id):
+        post = db.get_or_404(Post, post_id)
+        uid = session["usuario_id"]
+        like = Curtida.query.filter_by(usuario_id=uid, post_id=post.id).first()
+        if like: db.session.delete(like)
+        else: db.session.add(Curtida(usuario_id=uid, post_id=post.id))
+        db.session.commit()
+        return redirect(url_for("kombat_zone"))
+
+    @app.route("/comentar/<int:post_id>", methods=["POST"])
+    def comentar(post_id):
+        db.get_or_404(Post, post_id)
+        texto = request.form.get("comentario", "").strip()[:500]
+        if texto:
+            db.session.add(Comentario(texto=texto, usuario_id=session["usuario_id"], post_id=post_id))
+            db.session.commit()
+        return redirect(url_for("kombat_zone"))
+
+    @app.route("/apagar-publicacao/<int:post_id>", methods=["POST"])
+    def apagar_publicacao(post_id):
+        post = db.get_or_404(Post, post_id)
+        if post.usuario_id != session["usuario_id"]:
+            flash("Só o kombatente que publicou pode executar este Fatality.", "danger")
+            return redirect(url_for("kombat_zone"))
+        if post.imagem:
+            try: os.remove(os.path.join(current_app.config["UPLOAD_FOLDER"], post.imagem))
+            except OSError: pass
+        db.session.delete(post)
+        db.session.commit()
+        flash("Publicação removida da Kombat Zone.", "success")
+        return redirect(url_for("kombat_zone"))
