@@ -109,49 +109,53 @@ def seed_kombat_zone():
 
 
 def seed_checklist_content():
-    """Garante os 104 perfis/posts do checklist sem duplicá-los em cada reinício."""
+    """Sincroniza personagens, posts e conversas da Kombat Zone de forma idempotente."""
+    from controllers.kombat_catalog import has_profile_asset, profile_name_for_item
+
     personagens = {p.nome: p for p in Personagem.query.all()}
+    profile_overrides = {
+        "Kitana Revenant": ("@Kitana_Imperatriz", "Imperatriz do Submundo"),
+        "Liu Kang Revenant": ("@LiuKang_Imperador", "Imperador do Submundo"),
+    }
     for item in CHECKLIST_POSTS:
-        nome = item["personagem"]
+        nome = profile_name_for_item(item)
         if nome not in personagens:
             reino, cor = section_for_number(item["num"])
+            titulo, descricao = profile_overrides.get(nome, (f"@{item['handle']}", item["material"][:255]))
             sigla = "".join(ch for ch in nome.upper() if ch.isalnum())[:4] or f"K{item['num']:03d}"
-            personagens[nome] = Personagem(
-                nome=nome,
-                titulo=f"@{item['handle']}",
-                reino=reino,
-                sigla=sigla,
-                cor=cor,
-                descricao=item["material"][:255],
-            )
+            personagens[nome] = Personagem(nome=nome, titulo=titulo, reino=reino, sigla=sigla,
+                                           cor=cor, descricao=descricao)
             db.session.add(personagens[nome])
+    if "Liu Kang Revenant" not in personagens:
+        personagens["Liu Kang Revenant"] = Personagem(
+            nome="Liu Kang Revenant", titulo="@LiuKang_Imperador", reino="Submundo",
+            sigla="LIU", cor="#59436f", descricao="Imperador do Submundo",
+        )
+        db.session.add(personagens["Liu Kang Revenant"])
     db.session.flush()
 
     agora = datetime.now(timezone.utc)
     posts = {}
     for item in CHECKLIST_POSTS:
         marker = f"[CHECKLIST {item['num']:03d}]"
-        nome = item["personagem"]
+        nome = profile_name_for_item(item)
         likes_seed = 80 + ((item["num"] * 137) % 2100)
         post = Post.query.filter(Post.legenda.like(marker + "%")).first()
         if not post:
-            post = Post.query.filter_by(
-                personagem_id=personagens[nome].id,
-                curtidas_iniciais=likes_seed,
+            post = Post.query.filter_by(personagem_id=personagens[nome].id, curtidas_iniciais=likes_seed).first()
+        if not post and item["num"] == 94:
+            # Migra a publicação antiga que usava o perfil combinado dos Revenants.
+            post = Post.query.filter_by(curtidas_iniciais=likes_seed).filter(
+                Post.imagem.in_(("characters/revenant-liu-kang-kitana.jpg", "characters/liu-kang-zumbi.jpg"))
             ).first()
         asset = asset_for_item(item)
         if not post:
-            post = Post(
-                personagem_id=personagens[nome].id,
-                imagem=f"characters/{asset}",
-                imagem_mime="image/jpeg",
-                legenda=caption_for_item(item)[:1000],
-                curtidas_iniciais=likes_seed,
-                data_post=agora - timedelta(minutes=(104 - item["num"]) * 7),
-            )
+            post = Post(personagem_id=personagens[nome].id, imagem=f"characters/{asset}",
+                        imagem_mime="image/jpeg", legenda=caption_for_item(item)[:1000],
+                        curtidas_iniciais=likes_seed,
+                        data_post=agora - timedelta(minutes=(104 - item["num"]) * 7))
             db.session.add(post)
         else:
-            # Migra o conteúdo antigo: sem marcador, plataforma ou texto de checklist.
             post.personagem_id = personagens[nome].id
             post.imagem = f"characters/{asset}"
             post.imagem_mime = "image/jpeg"
@@ -160,8 +164,28 @@ def seed_checklist_content():
         posts[item["num"]] = post
     db.session.flush()
 
+    # O post do Submundo aparece em dois perfis: Kitana publica a foto de Liu Kang,
+    # e Liu Kang publica a foto de Kitana com a mesma legenda.
+    revenant_kitana = personagens["Kitana Revenant"]
+    revenant_liu = personagens["Liu Kang Revenant"]
+    same_caption = caption_for_item(next(item for item in CHECKLIST_POSTS if item["num"] == 94))
+    posts[94].personagem_id = revenant_kitana.id
+    posts[94].imagem = "characters/liu-kang-zumbi.jpg"
+    posts[94].legenda = same_caption
+    companion = Post.query.filter_by(personagem_id=revenant_liu.id, curtidas_iniciais=5094).first()
+    if not companion:
+        companion = Post(personagem_id=revenant_liu.id, imagem="characters/kitana-mk1.jpg",
+                         imagem_mime="image/jpeg", legenda=same_caption,
+                         curtidas_iniciais=5094, data_post=posts[94].data_post + timedelta(minutes=1))
+        db.session.add(companion)
+    else:
+        companion.imagem = "characters/kitana-mk1.jpg"
+        companion.legenda = same_caption
+    posts[941] = companion
+    db.session.flush()
+
     rivalidades = {
-        8: [("Mileena", "Leque bonito. Pena que não corta a minha língua."), ("Kitana", "Mileena, pelo menos eu não preciso esconder meu rosto."), ("Skarlet", "Edenia sempre transforma tudo em drama." )],
+        8: [("Mileena", "Leque bonito. Pena que não corta a minha língua."), ("Kitana", "Mileena, pelo menos eu não preciso esconder meu rosto."), ("Skarlet", "Edenia sempre transforma tudo em drama.")],
         9: [("Kitana", "Esse filtro não esconde suas intenções, Mileena."), ("Mileena", "Fale menos, princesa. Ou quer testar minhas garras?")],
         15: [("Shang Tsung", "Kitana, você ainda acredita que pode confiar em qualquer feiticeiro?"), ("Kitana", "A única coisa que você transforma bem é a verdade em mentira.")],
         20: [("Shao Kahn", "Sindel, seu reino ainda precisa de uma voz de comando."), ("Sindel", "Minha voz derruba impérios antes mesmo do seu martelo tocar o chão.")],
@@ -175,9 +199,30 @@ def seed_checklist_content():
         89: [("Raiden", "Shang Tsung, nenhuma linha do tempo pertence a você."), ("Shang Tsung", "Todas pertencem a quem tem poder para reescrevê-las.")],
         94: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Kitana", "E até no Submundo você continua tentando nos separar.")],
         104: [("Hornbuckle", "Torch, pare de dançar e cubra a ponte!"), ("Torch", "Se eles querem brigar, pelo menos terão uma boa trilha sonora.")],
+        941: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Liu Kang", "Kitana e eu não precisamos da sua aprovação.")],
     }
+    scenes = [
+        [("Kitana", "Bonita pose. Pena que ainda precisa de um leque para parecer perigosa."), ("Mileena", "E você ainda precisa falar de mim para alguém lembrar que existe.")],
+        [("Kano", "Essa foto não paga as dívidas, Cage."), ("Johnny Cage", "Pelo menos eu apareço na foto, Kano.")],
+        [("Sonya Blade", "Treino bom. Agora tenta fazer isso sem destruir metade da academia."), ("Jax Briggs", "Sem promessas, general.")],
+        [("Raiden", "Você chama isso de plano?"), ("Liu Kang", "Chamo de plano porque você ainda não viu a parte perigosa.")],
+        [("Sindel", "A pose está boa, mas a coroa continua sendo minha."), ("Mileena", "Continue sonhando, rainha.")],
+        [("Shang Tsung", "Interessante. Eu venderia essa ideia por um preço razoável."), ("Kitana", "É por isso que ninguém confia em você.")],
+        [("Sub-Zero", "Muito barulho para pouco resultado."), ("Scorpion", "Fale isso olhando nos meus olhos, Kuai Liang.")],
+        [("Skarlet", "Pelo menos a cor combina com o meu estilo."), ("Kitana", "Você sempre encontra um jeito de transformar tudo em ameaça.")],
+        [("Havik", "Finalmente uma publicação com algum caos."), ("Raiden", "Você chama qualquer desordem de personalidade.")],
+        [("General Shao", "Isso seria mais eficiente com uma cadeia de comando."), ("Sindel", "E seria mais silencioso sem a sua opinião.")],
+        [("Kenshi", "A técnica está boa. A postura ainda pode melhorar."), ("Johnny Cage", "Obrigado pelo elogio que veio disfarçado de crítica.")],
+        [("Mileena", "Vou admitir: ficou melhor do que eu esperava."), ("Kitana", "Anote a data. Isso quase pareceu um elogio.")],
+    ]
+    all_comments = {number: list(values) for number, values in rivalidades.items()}
+    for number, pair in ((number, scenes[(number - 1) % len(scenes)]) for number in range(1, 105)):
+        all_comments.setdefault(number, pair)
+    all_comments[94] = rivalidades[94]
+    all_comments[941] = rivalidades[941]
+
     comment_users = {}
-    for comments in rivalidades.values():
+    for comments in all_comments.values():
         for author, _ in comments:
             email = author.casefold().replace(" ", "-").replace("'", "") + "@kombatzone.local"
             user = Usuario.query.filter_by(email=email).first()
@@ -186,13 +231,14 @@ def seed_checklist_content():
                 db.session.add(user)
                 db.session.flush()
             comment_users[author] = user
-    for number, comments in rivalidades.items():
-        post = posts[number]
+    for number, comments in all_comments.items():
+        post = posts.get(number)
+        if not post or not has_profile_asset(post.personagem.nome):
+            continue
         for author, texto in comments:
             if not Comentario.query.filter_by(post_id=post.id, texto=texto).first():
                 db.session.add(Comentario(texto=texto, usuario_id=comment_users[author].id, post_id=post.id))
     db.session.commit()
-
 with app.app_context():
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     db.create_all()

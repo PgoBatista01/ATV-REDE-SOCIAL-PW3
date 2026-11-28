@@ -3,7 +3,7 @@ import uuid
 from flask import Response, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 from models.database import Comentario, Curtida, Personagem, Post, db
-from controllers.kombat_catalog import asset_for_name
+from controllers.kombat_catalog import asset_for_name, has_profile_asset
 
 ALLOWED = {"png", "jpg", "jpeg", "gif"}
 
@@ -18,8 +18,11 @@ def init_app(app):
 
     @app.route("/feed")
     def kombat_zone():
-        posts = Post.query.order_by(Post.data_post.desc()).all()
-        personagens = Personagem.query.order_by(Personagem.id.asc()).all()
+        posts = [post for post in Post.query.order_by(Post.data_post.desc()).all()
+                 if not post.personagem or has_profile_asset(post.personagem.nome)]
+        active_ids = {post.personagem_id for post in posts if post.personagem_id}
+        personagens = [personagem for personagem in Personagem.query.order_by(Personagem.id.asc()).all()
+                       if personagem.id in active_ids and has_profile_asset(personagem.nome)]
         uid = session.get("usuario_id")
         curtidas = {item.post_id for item in Curtida.query.filter_by(usuario_id=uid).all()} if uid else set()
         imagens_personagens = {}

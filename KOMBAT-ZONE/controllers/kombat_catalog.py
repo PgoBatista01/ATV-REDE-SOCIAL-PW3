@@ -633,6 +633,8 @@ CHECKLIST_POSTS = [
 ALIASES = [
     (("cyber sub-zero",), "mortal-kombat-cyber-sub-zero.jpg"),
     (("revenant liu kang",), "revenant-liu-kang-kitana.jpg"),
+    (("liu kang revenant",), "liu-kang-zumbi.jpg"),
+    (("kitana revenant",), "kitana-mk1.jpg"),
     (("zumbi liu kang",), "liu-kang-zumbi.jpg"),
     (("dark raiden",), "d-a-r-k-r-a-i-d-e-n.jpg"),
     (("deus do fogo liu kang",), "liu-kang-2.jpg"),
@@ -645,7 +647,9 @@ ALIASES = [
     (("shao kahn", "general shao"), "shao-kahn.jpg"),
     (("sub-zero", "bi-han"), "sub-zero-bi-han.jpg"),
     (("scorpion",), "scorpion.jpg"),
-    (("johnny cage", "janet cage"), "johnny-cage.jpg"),
+    (("janet cage",), "janet-cage-mortal-kombat-1.jpg"),
+    (("ninja mime",), "johnny-cage-ninja-mime-mk11.jpg"),
+    (("johnny cage",), "johnny-cage.jpg"),
     (("sonya",), "sonya-blade.jpg"),
     (("raiden",), "raiden.jpg"),
     (("kitana",), "kitana-mk1.jpg"),
@@ -660,7 +664,6 @@ ALIASES = [
     (("sindel",), "sindel-mk11.jpg"),
     (("cyrax",), "cyrax.jpg"),
     (("sektor",), "sektor-mk1.jpg"),
-    (("rain",), "quan-chi-mk1.jpg"),
     (("stryker",), "stryker.jpg"),
     (("quan chi",), "quan-chi-mk1.jpg"),
     (("frost",), "frost.jpg"),
@@ -715,7 +718,7 @@ POST_ASSETS = {
     79: "mileena-kitana-mk1.jpg",
     80: "kitana-mk1.jpg",
     81: "sindel.jpg",
-    94: "revenant-liu-kang-kitana.jpg",
+    94: "liu-kang-zumbi.jpg",
     96: "liu-kang-zumbi.jpg",
 }
 
@@ -735,6 +738,19 @@ SPECIAL_CAPTIONS = {
 def asset_for_item(item: dict) -> str:
     return POST_ASSETS.get(item["num"], asset_for_name(item["personagem"]))
 
+
+
+PROFILE_NAMES = {
+    94: "Kitana Revenant",
+}
+
+
+def profile_name_for_item(item: dict) -> str:
+    return PROFILE_NAMES.get(item["num"], item["personagem"])
+
+
+def has_profile_asset(name: str) -> bool:
+    return asset_for_name(name) not in FALLBACKS
 
 def caption_for_item(item: dict) -> str:
     if item["num"] in SPECIAL_CAPTIONS:
