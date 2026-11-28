@@ -21,7 +21,11 @@ def init_app(app):
         personagens = Personagem.query.order_by(Personagem.id.asc()).all()
         uid = session.get("usuario_id")
         curtidas = {item.post_id for item in Curtida.query.filter_by(usuario_id=uid).all()} if uid else set()
-        imagens_personagens = {p.id: p.nome.lower().replace(" ", "-") for p in personagens}
+        imagens_personagens = {}
+        for personagem in personagens:
+            slug = personagem.nome.lower().replace(" ", "-")
+            jpg_path = os.path.join(current_app.static_folder, "characters", f"{slug}.jpg")
+            imagens_personagens[personagem.id] = f"{slug}.jpg" if os.path.exists(jpg_path) else f"{slug}.svg"
         return render_template("feed_mk.html", posts=posts, personagens=personagens, curtidas=curtidas,
                                imagens_personagens=imagens_personagens)
 
