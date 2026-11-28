@@ -629,12 +629,16 @@ CHECKLIST_POSTS = [
   }
 ]
 
-# Assets reais presentes em static/characters; variantes usam a arte mais próxima disponível.
+# Assets reais presentes em static/characters; variantes usam a arte correta disponível.
 ALIASES = [
     (("cyber sub-zero",), "mortal-kombat-cyber-sub-zero.jpg"),
+    (("revenant liu kang",), "revenant-liu-kang-kitana.jpg"),
     (("zumbi liu kang",), "liu-kang-zumbi.jpg"),
     (("dark raiden",), "d-a-r-k-r-a-i-d-e-n.jpg"),
-    (("deus do fogo liu",), "liu-kang.jpg"),
+    (("deus do fogo liu kang",), "liu-kang-2.jpg"),
+    (("imperatriz mileena",), "mileena-kitana-mk1.jpg"),
+    (("kitana nova era", "princesa kitana mk1"), "kitana-mk1.jpg"),
+    (("rainha sindel nova era",), "sindel.jpg"),
     (("kung lao",), "kung-lao.jpg"),
     (("liu kang",), "liu-kang.jpg"),
     (("shang tsung",), "shang-tsung.jpg"),
@@ -644,7 +648,7 @@ ALIASES = [
     (("johnny cage", "janet cage"), "johnny-cage.jpg"),
     (("sonya",), "sonya-blade.jpg"),
     (("raiden",), "raiden.jpg"),
-    (("kitana",), "kitana.jpg"),
+    (("kitana",), "kitana-mk1.jpg"),
     (("mileena",), "mileena.jpg"),
     (("jade",), "jade.jpg"),
     (("kenshi",), "kenshi.jpg"),
@@ -653,7 +657,7 @@ ALIASES = [
     (("baraka",), "mk1-baraka.jpg"),
     (("goro",), "goro.jpg"),
     (("motaro",), "motaro.jpg"),
-    (("sindel",), "sindel.jpg"),
+    (("sindel",), "sindel-mk11.jpg"),
     (("cyrax",), "cyrax.jpg"),
     (("sektor",), "sektor-mk1.jpg"),
     (("rain",), "quan-chi-mk1.jpg"),
@@ -701,6 +705,53 @@ def asset_for_name(name: str) -> str:
             return asset
     digest = int(hashlib.sha1(value.encode()).hexdigest()[:8], 16)
     return FALLBACKS[digest % len(FALLBACKS)]
+
+
+POST_ASSETS = {
+    6: "liu-kang.jpg",
+    8: "kitana-mk1.jpg",
+    20: "sindel-mk11.jpg",
+    70: "liu-kang-2.jpg",
+    79: "mileena-kitana-mk1.jpg",
+    80: "kitana-mk1.jpg",
+    81: "sindel.jpg",
+    94: "revenant-liu-kang-kitana.jpg",
+    96: "liu-kang-zumbi.jpg",
+}
+
+SPECIAL_CAPTIONS = {
+    6: "Silêncio, respiração e o primeiro raio de sol. O equilíbrio começa antes da batalha.",
+    8: "Edenia sempre será minha casa. Leque em mãos, postura firme e olhos no horizonte. 💙",
+    20: "Quando a música começa, até o microfone precisa se curvar. 🎤",
+    70: "A Ampulheta está sob minha guarda. Cada reino, cada escolha e cada amanhecer merecem um futuro melhor. 🔥",
+    79: "O trono é meu. Kitana ao meu lado, e Exoterra sob o meu comando. 👑",
+    80: "General de Exoterra. Não preciso de uma coroa para proteger o meu povo. 💙",
+    81: "Sun Do é o meu reino. Minha voz será ouvida em todos os cantos de Outworld. 👑",
+    94: "No Submundo, reinamos juntos. A eternidade não apagou o vínculo entre nós. 🖤",
+    96: "As correntes não me prendem. Elas apenas lembram os reinos do que eu me tornei. 🔥",
+}
+
+
+def asset_for_item(item: dict) -> str:
+    return POST_ASSETS.get(item["num"], asset_for_name(item["personagem"]))
+
+
+def caption_for_item(item: dict) -> str:
+    if item["num"] in SPECIAL_CAPTIONS:
+        return SPECIAL_CAPTIONS[item["num"]]
+    detail = item["material"].split(" — ", 1)[-1].strip().rstrip(".")
+    prefixes = (
+        "Foto ", "Fotos ", "Selfie ", "Vídeo ", "Tweet ", "Thread ", "Post ",
+        "Print ", "Review ", "Propaganda ", "Reclamação ", "Enquete ",
+        "Textão ", "Anúncio ", "Retrato ",
+    )
+    for prefix in prefixes:
+        if detail.startswith(prefix):
+            detail = detail[len(prefix):]
+            break
+    detail = detail[:1].upper() + detail[1:]
+    return f"{detail}."
+
 
 def section_for_number(number: int) -> tuple[str, str]:
     if number <= 31: return ("Clássicos", "#d84a32")

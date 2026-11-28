@@ -7,7 +7,7 @@ from flask_socketio import SocketIO
 from sqlalchemy.engine import make_url
 from models.database import db, Personagem, Post, Usuario, Comentario
 from controllers import routes, chat, social
-from controllers.kombat_catalog import CHECKLIST_POSTS, asset_for_name, section_for_number
+from controllers.kombat_catalog import CHECKLIST_POSTS, asset_for_item, caption_for_item, section_for_number
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 mysql_user = os.environ.get("MYSQL_USER", "root")
@@ -131,23 +131,32 @@ def seed_checklist_content():
     posts = {}
     for item in CHECKLIST_POSTS:
         marker = f"[CHECKLIST {item['num']:03d}]"
+        nome = item["personagem"]
+        likes_seed = 80 + ((item["num"] * 137) % 2100)
         post = Post.query.filter(Post.legenda.like(marker + "%")).first()
         if not post:
-            nome = item["personagem"]
-            asset = asset_for_name(nome)
-            legenda = (
-                f"{marker} {item['material']}  @{item['handle']}\n"
-                f"Arte do personagem: {asset}."
-            )
+            post = Post.query.filter_by(
+                personagem_id=personagens[nome].id,
+                curtidas_iniciais=likes_seed,
+            ).first()
+        asset = asset_for_item(item)
+        if not post:
             post = Post(
                 personagem_id=personagens[nome].id,
                 imagem=f"characters/{asset}",
                 imagem_mime="image/jpeg",
-                legenda=legenda[:1000],
-                curtidas_iniciais=80 + ((item["num"] * 137) % 2100),
+                legenda=caption_for_item(item)[:1000],
+                curtidas_iniciais=likes_seed,
                 data_post=agora - timedelta(minutes=(104 - item["num"]) * 7),
             )
             db.session.add(post)
+        else:
+            # Migra o conteúdo antigo: sem marcador, plataforma ou texto de checklist.
+            post.personagem_id = personagens[nome].id
+            post.imagem = f"characters/{asset}"
+            post.imagem_mime = "image/jpeg"
+            post.legenda = caption_for_item(item)[:1000]
+            post.curtidas_iniciais = likes_seed
         posts[item["num"]] = post
     db.session.flush()
 
