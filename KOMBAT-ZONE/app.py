@@ -7,7 +7,7 @@ from flask_socketio import SocketIO
 from sqlalchemy.engine import make_url
 from models.database import db, Personagem, Post, Usuario, Comentario
 from controllers import routes, chat, social
-from controllers.kombat_catalog import CHECKLIST_POSTS, asset_for_item, caption_for_item, section_for_number
+from controllers.kombat_catalog import CHECKLIST_POSTS, IDEAS_100, asset_for_item, asset_for_name, caption_for_item, section_for_number
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 mysql_user = os.environ.get("MYSQL_USER", "root")
@@ -139,6 +139,19 @@ def seed_checklist_content():
 
     agora = datetime.now(timezone.utc)
     posts = {}
+    document_legacy_numbers = {
+        "Scorpion": 1, "Sub-Zero": 2, "Johnny Cage": 3, "Kitana": 8,
+        "Mileena": 9, "Raiden": 5, "Liu Kang": 6, "Kung Lao": 7,
+        "Sonya Blade": 4, "Jax Briggs": 11, "Shao Kahn": 16,
+        "Shang Tsung": 15, "Baraka": 14, "Kano": 12, "Reptile": 13,
+        "Noob Saibot": 21, "Jade": 10, "Sindel": 20, "Goro": 17,
+        "Cassie Cage": 56, "Ermac": 25, "Kabal": 27, "Smoke": 22,
+        "Kenshi": 35, "Erron Black": 62,
+    }
+    document_first_by_legacy = {}
+    for sequence, idea in enumerate(IDEAS_100, 1):
+        if idea["character_index"] == 1:
+            document_first_by_legacy[document_legacy_numbers[idea["character"]]] = 10000 + sequence
     for item in CHECKLIST_POSTS:
         marker = f"[CHECKLIST {item['num']:03d}]"
         nome = profile_name_for_item(item)
@@ -149,6 +162,9 @@ def seed_checklist_content():
         if not post and item.get("source_override"):
             # O seed original já tinha o mesmo post, mas com outro perfil/título.
             post = Post.query.filter_by(curtidas_iniciais=likes_seed).first()
+        if not post and item["num"] in document_first_by_legacy:
+            # A primeira ideia do DOCX já migrou este post para o seu novo identificador.
+            post = Post.query.filter_by(curtidas_iniciais=document_first_by_legacy[item["num"]]).first()
         if not post and item["num"] == 94:
             # Migra a publicação antiga que usava o perfil combinado dos Revenants.
             post = Post.query.filter_by(curtidas_iniciais=likes_seed).filter(
@@ -188,6 +204,52 @@ def seed_checklist_content():
         companion.imagem = "characters/kitana-mk1.jpg"
         companion.legenda = same_caption
     posts[941] = companion
+    db.session.flush()
+
+    # As 100 ideias do novo documento substituem apenas os personagens correspondentes.
+    # A primeira ideia reaproveita o post antigo; as outras três entram como publicações novas.
+    document_profile_names = {
+        "Scorpion": "Scorpion / Hanzo Hasashi",
+        "Reptile": "Reptile / Syzoth",
+        "Smoke": "Smoke / Tomas",
+    }
+    document_legacy_numbers = {
+        "Scorpion": 1, "Sub-Zero": 2, "Johnny Cage": 3, "Kitana": 8,
+        "Mileena": 9, "Raiden": 5, "Liu Kang": 6, "Kung Lao": 7,
+        "Sonya Blade": 4, "Jax Briggs": 11, "Shao Kahn": 16,
+        "Shang Tsung": 15, "Baraka": 14, "Kano": 12, "Reptile": 13,
+        "Noob Saibot": 21, "Jade": 10, "Sindel": 20, "Goro": 17,
+        "Cassie Cage": 56, "Ermac": 25, "Kabal": 27, "Smoke": 22,
+        "Kenshi": 35, "Erron Black": 62,
+    }
+    document_profiles = {}
+    for idea in IDEAS_100:
+        document_profiles[idea["character"]] = idea["handle"]
+    for document_character, handle in document_profiles.items():
+        profile_name = document_profile_names.get(document_character, document_character)
+        if profile_name in personagens:
+            personagens[profile_name].titulo = f"@{handle}"
+    db.session.flush()
+    for sequence, idea in enumerate(IDEAS_100, 1):
+        profile_name = document_profile_names.get(idea["character"], idea["character"])
+        personagem = personagens.get(profile_name)
+        if not personagem:
+            continue
+        likes_seed = 10000 + sequence
+        post = Post.query.filter_by(curtidas_iniciais=likes_seed).first()
+        if not post and idea["character_index"] == 1:
+            legacy_number = document_legacy_numbers[idea["character"]]
+            legacy_likes = 80 + ((legacy_number * 137) % 2100)
+            post = Post.query.filter_by(curtidas_iniciais=legacy_likes).first()
+        if not post:
+            post = Post(personagem_id=personagem.id, curtidas_iniciais=likes_seed,
+                        data_post=agora - timedelta(minutes=sequence))
+            db.session.add(post)
+        post.personagem_id = personagem.id
+        post.imagem = f"characters/{asset_for_name(profile_name)}"
+        post.imagem_mime = "image/jpeg"
+        post.legenda = idea["caption"][:1000]
+        post.curtidas_iniciais = likes_seed
     db.session.flush()
 
     rivalidades = {
