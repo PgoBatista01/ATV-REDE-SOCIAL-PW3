@@ -629,8 +629,48 @@ CHECKLIST_POSTS = [
   }
 ]
 
+SOURCE_OVERRIDES = {
+    70: ("Deus do Fogo Liu Kang", "DeusDoFogo_LiuKang", "Instagram / X — Foto de um pôr do sol perfeito sobre a Academia Wu Shi.", "Reescrevi os destinos de bilhões de almas para que houvesse paz... e vocês ainda brigam nos comentários. Tenham paciência, mortais. 🔥⏳ #NovaEra #PazNoPlanoTerreno"),
+    71: ("Raiden Fazendeiro", "Raiden_Fazendeiro", "Instagram / TikTok — Selfie simples na plantação de repolhos de Fengjian antes de ir treinar.", "De colhendo repolhos com o Kung Lao a campeão do torneio da Exoterra. A vida muda rápido quando o Liu Kang aparece na sua porta! ⚡🥬 #Humildade #Fengjian"),
+    72: ("Kung Lao Nova Era", "KungLao_OFavorito", "TikTok / Reels — Vídeo tentando fazer manobras radicais com o chapéu antes mesmo de ganhar poderes.", "O Liu Kang escolheu o Raiden pra ser o campeão, mas todo mundo sabe quem é o verdadeiro protagonista de Fengjian. 😎🎩 #FocoNoChapéu #Original"),
+    73: ("Madame Bo", "MadameBo_Cha", "TikTok / Instagram — Vídeo preparando chá na casa de chá de Fengjian enquanto dá uma bronca no Kung Lao.", "Se não lavarem a louça depois do treino, vão levar vassourada de novo. Não importa se são campeões do Plano Terreno! 🍵🧹 #RespeitaAVó #ChaDeFengjian"),
+    74: ("Johnny Cage Influenciador", "JohnnyCage_Real", "Instagram Reels — Tour pela mansão vazia depois que a ex-esposa levou tudo no divórcio.", "Perdi os móveis, perdi o carro, mas o carisma continua intacto! Aliás, tem um ninja de gelo e um cara de fogo na minha sala agora?! 😎🎬 #Caged #SemDublê"),
+    75: ("Kenshi Ex-Yakuza", "Kenshi_Sento", "Instagram — Foto estilosa usando terno azul e segurando a espada Sento recém-recuperada.", "Não preciso enxergar para saber que esse terno ficou impecável. Obrigado ao @JohnnyCage_Real pelo empréstimo da jaqueta naquela missão. 🗡️🕶️ #HonraTakahashi"),
+    76: ("Bi-Han Sub-Zero", "BiHan_LinKuei", "X (Twitter) / LinkedIn — Foto séria no templo congelado com cara de poucos amigos.", "O Lin Kuei não vai mais ficar nas sombras servindo de babá pro Liu Kang. É hora de liderar. E não, eu não vou sorrir pra foto. ❄️👑 #Ambição #LinKuei"),
+    77: ("Kuai Liang Scorpion", "KuaiLiang_ShiraiRyu", "Instagram — Foto treinando com correntes em chamas ao lado da esposa Harumi.", "Meu irmão escolheu a ganância, então eu escolhi a honra. Nasce hoje o clã Shirai Ryu! 🔥🦂 #NovoComeço #Honra #ShiraiRyu"),
+    78: ("Tomas Smoke", "Tomas_Fumaca", "Instagram Stories — Selfie fazendo sinal de paz ao lado do Kuai Liang.", "Não tenho sangue Lin Kuei e não tenho poderes mágicos, mas na base da bomba de fumaça e karambit eu resolvo! 💨🗡️ #IrmãoDeConsideração #ShiraiRyu"),
+    79: ("Imperatriz Mileena", "Imperatriz_Mileena", "Instagram — Foto oficial no trono da Exoterra, usando máscara elegante para esconder o Tarkat.", "Governar a Exoterra exige força, sabedoria e uma equipe médica muito discreta. Pela glória do nosso reino! 👑💜 #Imperatriz #ExoterraUnida"),
+    80: ("Kitana Nova Era", "Kitana_Exoterra", "Instagram — Foto ao lado de Mileena em um evento diplomático.", "Sempre ao lado da minha irmã. Juntas manteremos o legado de nossa mãe e a paz com o Plano Terreno. 🪭💙 #IrmãsReais #Lealdade"),
+    81: ("Rainha Sindel Nova Era", "Sindel_RainhaMae", "Instagram — Retrato majestoso no palácio antes do torneio.", "Uma rainha protege suas filhas e seu povo acima de qualquer intriga do General Shao. ✨👑 #Realeza #Exoterra"),
+    82: ("General Shao", "GeneralShao_Oficial", "X (Twitter) — Tweet indignado após uma reunião do conselho.", "A Imperatriz confia demais nos terráqueos e naquele feiticeiro charlatão! A Exoterra precisa de um líder de verdade! 🪓🛡️ #ForçaBruta #ExoterraPrimeiro"),
+    41: ("Ashrah", "Ashrah_Kris", "Instagram — Foto da espada Kris brilhando a cada boa ação realizada.", "Mais um demônio derrotado, mais uma mancha escura sumindo da minha alma. O caminho da luz é longo, mas vale a pena! ✨🗡️ #Redenção #Submundo"),
+    44: ("Li Mei", "LiMei_SunDo", "X (Twitter) — Aviso de utilidade pública da guarda da capital.", "Pessoal de Sun Do: favor não soltar fogos de artifício mágicos perto do festival da Imperatriz. Já temos problemas demais hoje! 🏮🚨 #SegurançaSunDo"),
+    45: ("Tanya", "Tanya_Umgadi", "Instagram — Foto de guarda na porta dos aposentos reais com sua lança dourada.", "Juramento feito, dever cumprido. Ninguém toca na família real enquanto as Umgadi estiverem de pé. 🟡⚔️ #Umgadi #ProteçãoReal"),
+    46: ("Reiko", "Reiko_Soldado", "Instagram / TikTok — Vídeo levantando pesos absurdos no quartel do exército imperial.", "Treino pesado todos os dias para honrar o General Shao. Sem magia, só força bruta e lealdade! 💪🩸 #SoldadoPerfeito #Exoterra"),
+    32: ("Quan Chi", "QuanChi_Necromante", "Instagram — Selfie pálida após absorver magia das almas.", "Saí das minas de carvão direto para a alta feitiçaria. Nunca deixe ninguém dizer que você não pode roubar umas almas por aí! 💀🟢 #GlowUpSombrio"),
+    38: ("Nitara", "Nitara_Vampira", "Instagram (Noturno) — Selfie no telhado à noite com asas abertas sob a lua cheia.", "Tudo o que faço é para salvar meu povo da fome em Vaeternus... mas não vou negar que a noite está ótima. 🦇🩸 #Vaeternus #CriaturaDaNoite"),
+    39: ("Havik", "Havik_KaosTotal", "TikTok — Vídeo arrancando o próprio braço para usar como bastão e rindo.", "Cansado das regras chatas de Seido? Quebre o sistema (e alguns ossos também)! Viva o Kaos! 🤪💥 #Anarquia #SemRegras"),
+    66: ("Geras", "Geras_Eterno", "X (Twitter) — Post filosófico observando as linhas do tempo.", "Já vi bilhões de futuros possíveis, e em todos eles o Johnny Cage esquece de pagar o aluguel. ⏳🏜️ #GuardiãoDoTempo #NovaEra"),
+    83: ("Syzoth Reptile Humano", "Syzoth_Zaterra", "TikTok / Instagram — Vídeo mudando rapidamente da forma humana para a forma de lagarto gigante e voltando.", "Passei a vida inteira sendo excluído em Zaterra por saber virar humano... agora tenho amigos no Plano Terreno e uma namorada demônio! 🦎💚 #Aceitação #NovaEra"),
+    84: ("Baraka Nova Era", "Baraka_Tarkat", "X (Twitter) — Desabafo sincero sobre a vida na colônia.", "Eu era um mercador respeitado até pegar essa maldita doença de Tarkat. Pelo menos o Liu Kang e o Syzoth não nos tratam como monstros. ⚔️🩹 #Sobrevivência"),
+    85: ("Shang Tsung Charlatão", "ShangTsung_Elixir", "Instagram / TikTok — Vídeo estilo vendedor de curso/produto milagroso na feira da Exoterra.", "Cansado de dores nas costas? Meu Elixir Vital cura tudo na hora! (Resultados não garantidos se você não tiver alma). 🧪🐍 #Empreendedorismo #Exoterra"),
+    86: ("Sektor Armadura", "Sektor_LinKuei", "LinkedIn / Instagram — Foto da nova armadura vermelha de alta tecnologia sendo polida.", "Ciência e disciplina superam qualquer magia antiga. Totalmente leal à visão do Grão-Mestre Bi-Han! 🚀🔴 #TecnologiaLinKuei #Inovação"),
+    87: ("Cyrax Armadura", "Cyrax_Guerreira", "X (Twitter) — Post reflexivo após descobrir os planos ocultos do Bi-Han.", "Acreditei que estávamos lutando pela honra do clã, não por traição. Hora de recalibrar minhas escolhas. 🟡⚡ #HonraAcimaDeTudo #NovaEra"),
+    88: ("Noob Saibot Corrompido", "BiHan_Kaos", "Instagram — Foto sombria cercado de clones de sombras do abismo.", "O Titã Havik tentou me transformar em sua arma, mas a escuridão agora obedece apenas a mim! 🖤👤 #PoderAbsoluto #NoobSaibot"),
+    89: ("Titã Shang Tsung", "Tita_ShangTsung", "Instagram — Foto na frente da própria Ampulheta com sorriso maligno.", "Achou mesmo que eu não tinha vencido no meu universo, Liu Kang? Sua linha do tempo é a próxima da lista! ⏳😈 #MultiversoMK #Supremacia"),
+    90: ("Titã Havik", "Tita_Havik", "X (Twitter) — Tweet totalmente caótico misturando letras e símbolos.", "FUSÃO DE LINHAS DO TEMPO CONCLUÍDA! AGORA TODO MUNDO VAI BRIGAR SEM MOTIVO NENHUM! HAHAHAHA! 🔥🌀 #ReinaOKaos"),
+    91: ("Janet Cage", "JanetCage_Oficial", "Instagram — Selfie usando óculos escuros e fazendo pose de ação.", "Qualquer coisa que o Johnny faz, eu faço melhor e com mais estilo! 😎🎬 #MultiversoCage #SemDublê"),
+    92: ("Floyd O Ninja Rosa", "Floyd_NinjaRosa", "Instagram Stories — Foto misteriosa aparecendo por 1 segundo e sumindo na tela.", "Vocês passaram meses procurando pistas para me achar... Apareci, dei um oi e já vou embora! 🌸🥷 #SegredoMK1 #NinjaRosa"),
+    31: ("Kameos Clássicos", "Kameos_MK1", "TikTok — Vídeo entrando na luta por 3 segundos, dando um golpe e saindo correndo.", "Entrou, ajudou no combo, fez a pose clássica e foi embora. Melhor carga horária de trabalho da história! 🕹️💥 #KameoFighter #Nostalgia"),
+}
+for _item in CHECKLIST_POSTS:
+    if _item["num"] in SOURCE_OVERRIDES:
+        _name, _handle, _material, _caption = SOURCE_OVERRIDES[_item["num"]]
+        _item.update(personagem=_name, handle=_handle, material=_material, caption=_caption, source_override=True)
+
 # Assets reais presentes em static/characters; variantes usam a arte correta disponível.
 ALIASES = [
+    (("kameos",), "kameos-mk1.jpg"),
     (("cyber sub-zero",), "mortal-kombat-cyber-sub-zero.jpg"),
     (("revenant liu kang",), "revenant-liu-kang-kitana.jpg"),
     (("liu kang revenant",), "liu-kang-zumbi.jpg"),
@@ -753,6 +793,8 @@ def has_profile_asset(name: str) -> bool:
     return asset_for_name(name) not in FALLBACKS
 
 def caption_for_item(item: dict) -> str:
+    if item.get("caption"):
+        return item["caption"]
     if item["num"] in SPECIAL_CAPTIONS:
         return SPECIAL_CAPTIONS[item["num"]]
     detail = item["material"].split(" — ", 1)[-1].strip().rstrip(".")

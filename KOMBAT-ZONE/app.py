@@ -126,6 +126,9 @@ def seed_checklist_content():
             personagens[nome] = Personagem(nome=nome, titulo=titulo, reino=reino, sigla=sigla,
                                            cor=cor, descricao=descricao)
             db.session.add(personagens[nome])
+        elif item.get("source_override"):
+            personagens[nome].titulo = f"@{item['handle']}"
+            personagens[nome].descricao = item["material"][:255]
     if "Liu Kang Revenant" not in personagens:
         personagens["Liu Kang Revenant"] = Personagem(
             nome="Liu Kang Revenant", titulo="@LiuKang_Imperador", reino="Submundo",
@@ -143,6 +146,9 @@ def seed_checklist_content():
         post = Post.query.filter(Post.legenda.like(marker + "%")).first()
         if not post:
             post = Post.query.filter_by(personagem_id=personagens[nome].id, curtidas_iniciais=likes_seed).first()
+        if not post and item.get("source_override"):
+            # O seed original já tinha o mesmo post, mas com outro perfil/título.
+            post = Post.query.filter_by(curtidas_iniciais=likes_seed).first()
         if not post and item["num"] == 94:
             # Migra a publicação antiga que usava o perfil combinado dos Revenants.
             post = Post.query.filter_by(curtidas_iniciais=likes_seed).filter(
