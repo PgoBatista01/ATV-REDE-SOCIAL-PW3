@@ -3,6 +3,7 @@ import uuid
 from flask import Response, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 from models.database import Comentario, Curtida, Personagem, Post, db
+from controllers.kombat_catalog import asset_for_name
 
 ALLOWED = {"png", "jpg", "jpeg", "gif"}
 
@@ -23,9 +24,10 @@ def init_app(app):
         curtidas = {item.post_id for item in Curtida.query.filter_by(usuario_id=uid).all()} if uid else set()
         imagens_personagens = {}
         for personagem in personagens:
+            asset = asset_for_name(personagem.nome)
+            asset_path = os.path.join(current_app.static_folder, "characters", asset)
             slug = personagem.nome.lower().replace(" ", "-")
-            jpg_path = os.path.join(current_app.static_folder, "characters", f"{slug}.jpg")
-            imagens_personagens[personagem.id] = f"{slug}.jpg" if os.path.exists(jpg_path) else f"{slug}.svg"
+            imagens_personagens[personagem.id] = asset if os.path.exists(asset_path) else f"{slug}.svg"
         return render_template("feed_mk.html", posts=posts, personagens=personagens, curtidas=curtidas,
                                imagens_personagens=imagens_personagens)
 

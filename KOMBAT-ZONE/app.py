@@ -2,10 +2,12 @@ import os
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote_plus
 from flask import Flask
+from werkzeug.security import generate_password_hash
 from flask_socketio import SocketIO
 from sqlalchemy.engine import make_url
-from models.database import db, Personagem, Post
+from models.database import db, Personagem, Post, Usuario, Comentario
 from controllers import routes, chat, social
+from controllers.kombat_catalog import CHECKLIST_POSTS, asset_for_name, section_for_number
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 mysql_user = os.environ.get("MYSQL_USER", "root")
@@ -105,10 +107,88 @@ def seed_kombat_zone():
         db.session.commit()
 
 
+
+def seed_checklist_content():
+    """Garante os 104 perfis/posts do checklist sem duplicá-los em cada reinício."""
+    personagens = {p.nome: p for p in Personagem.query.all()}
+    for item in CHECKLIST_POSTS:
+        nome = item["personagem"]
+        if nome not in personagens:
+            reino, cor = section_for_number(item["num"])
+            sigla = "".join(ch for ch in nome.upper() if ch.isalnum())[:4] or f"K{item['num']:03d}"
+            personagens[nome] = Personagem(
+                nome=nome,
+                titulo=f"@{item['handle']}",
+                reino=reino,
+                sigla=sigla,
+                cor=cor,
+                descricao=item["material"][:255],
+            )
+            db.session.add(personagens[nome])
+    db.session.flush()
+
+    agora = datetime.now(timezone.utc)
+    posts = {}
+    for item in CHECKLIST_POSTS:
+        marker = f"[CHECKLIST {item['num']:03d}]"
+        post = Post.query.filter(Post.legenda.like(marker + "%")).first()
+        if not post:
+            nome = item["personagem"]
+            asset = asset_for_name(nome)
+            legenda = (
+                f"{marker} {item['material']}  @{item['handle']}\n"
+                f"Arte do personagem: {asset}."
+            )
+            post = Post(
+                personagem_id=personagens[nome].id,
+                imagem=f"characters/{asset}",
+                imagem_mime="image/jpeg",
+                legenda=legenda[:1000],
+                curtidas_iniciais=80 + ((item["num"] * 137) % 2100),
+                data_post=agora - timedelta(minutes=(104 - item["num"]) * 7),
+            )
+            db.session.add(post)
+        posts[item["num"]] = post
+    db.session.flush()
+
+    rivalidades = {
+        8: [("Mileena", "Leque bonito. Pena que não corta a minha língua."), ("Kitana", "Mileena, pelo menos eu não preciso esconder meu rosto."), ("Skarlet", "Edenia sempre transforma tudo em drama." )],
+        9: [("Kitana", "Esse filtro não esconde suas intenções, Mileena."), ("Mileena", "Fale menos, princesa. Ou quer testar minhas garras?")],
+        15: [("Shang Tsung", "Kitana, você ainda acredita que pode confiar em qualquer feiticeiro?"), ("Kitana", "A única coisa que você transforma bem é a verdade em mentira.")],
+        20: [("Shao Kahn", "Sindel, seu reino ainda precisa de uma voz de comando."), ("Sindel", "Minha voz derruba impérios antes mesmo do seu martelo tocar o chão.")],
+        52: [("Daegon", "Taven, você sempre chega atrasado para salvar o mundo."), ("Taven", "E você sempre chega cedo para destruí-lo, irmão.")],
+        69: [("Raiden", "Kronika, suas linhas do tempo não explicam suas escolhas."), ("Liu Kang", "O tempo não absolve quem tenta controlá-lo.")],
+        79: [("Kitana", "Mileena, esse trono não é desculpa para apagar nossa história."), ("Mileena", "Nossa história termina quando eu decidir, irmã.")],
+        80: [("Mileena", "General? Então tente comandar uma tropa sem seus leques."), ("Kitana", "Eu comando com estratégia. Você só sabe atacar.")],
+        81: [("General Shao", "Sindel, suas decisões colocam Outworld em risco."), ("Sindel", "E sua ambição coloca todos os reinos contra você.")],
+        82: [("Sindel", "Seu exército não é maior que a vontade de uma rainha."), ("General Shao", "Veremos isso no campo de batalha.")],
+        88: [("Havik", "Bi-Han, sua corrupção finalmente combina com seu temperamento."), ("Noob Saibot", "Kaos não é liberdade. É apenas outra prisão.")],
+        89: [("Raiden", "Shang Tsung, nenhuma linha do tempo pertence a você."), ("Shang Tsung", "Todas pertencem a quem tem poder para reescrevê-las.")],
+        94: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Kitana", "E até no Submundo você continua tentando nos separar.")],
+        104: [("Hornbuckle", "Torch, pare de dançar e cubra a ponte!"), ("Torch", "Se eles querem brigar, pelo menos terão uma boa trilha sonora.")],
+    }
+    comment_users = {}
+    for comments in rivalidades.values():
+        for author, _ in comments:
+            email = author.casefold().replace(" ", "-").replace("'", "") + "@kombatzone.local"
+            user = Usuario.query.filter_by(email=email).first()
+            if not user:
+                user = Usuario(nome=author, email=email, senha=generate_password_hash("kombat-comment-only"))
+                db.session.add(user)
+                db.session.flush()
+            comment_users[author] = user
+    for number, comments in rivalidades.items():
+        post = posts[number]
+        for author, texto in comments:
+            if not Comentario.query.filter_by(post_id=post.id, texto=texto).first():
+                db.session.add(Comentario(texto=texto, usuario_id=comment_users[author].id, post_id=post.id))
+    db.session.commit()
+
 with app.app_context():
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     db.create_all()
     seed_kombat_zone()
+    seed_checklist_content()
 
 @app.get("/_app/health")
 def health():
