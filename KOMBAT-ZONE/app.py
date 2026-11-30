@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash
 from flask_socketio import SocketIO
 from sqlalchemy.engine import make_url
 from models.database import db, Personagem, Post, Usuario, Comentario
-from controllers import routes, chat, social
+from controllers import routes, chat, social, lore
 from controllers.kombat_catalog import CHECKLIST_POSTS, IDEAS_100, asset_for_item, asset_for_name, caption_for_item, section_for_number
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -45,6 +45,7 @@ db.init_app(app)
 routes.init_app(app)
 social.init_app(app)
 chat.init_app(socketio)
+lore.init_app(app)
 
 
 def seed_kombat_zone():

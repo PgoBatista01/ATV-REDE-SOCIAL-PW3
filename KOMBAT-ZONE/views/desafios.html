@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Mini desafios{% endblock %}
+{% block body_class %}lore-ui{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/lore.css') }}">{% endblock %}
+{% block content %}<section class="challenge-hub"><p class="eyebrow">KOMBAT ZONE · DESAFIOS</p><h1>Quanto você sabe<br><span>sobre os reinos?</span></h1><p>Uma área de curiosidades e desafios para guardar suas descobertas de fã.</p><div class="challenge-grid">{% for profile in profiles %}<a class="challenge-tile" href="{{ url_for('personagem_perfil', slug=profile.nome|lower|replace(' ', '-')) }}"><span>{{ profile.icone }}</span><b>{{ profile.nome }}</b><small>{{ profile.artefato }}</small></a>{% endfor %}</div></section>{% endblock %}
