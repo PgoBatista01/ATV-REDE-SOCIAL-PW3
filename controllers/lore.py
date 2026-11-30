@@ -44,7 +44,7 @@ DEFAULT_ARTIFACTS = {"jade": ("Bastão de Jade", "✦"), "johnny cage": ("Óculo
 
 def profile_slug_for_name(name):
     key = (name or "").casefold().strip()
-    aliases = {"scorpion / hanzo hasashi": "hanzo-hashashi-scorpion-mk11", "sub-zero / kuai liang": "kuai-liang-sub-zero-mk11", "sub-zero / bi-han": "bi-han-sub-zero-mk11", "bi-han sub-zero": "bi-han-sub-zero-mk11", "scorpion / kuai liang": "kuai-liang-scorpion-mk1", "kuai liang scorpion": "kuai-liang-scorpion-mk1", "kitana revenant": "kitana-revenant-mk11", "kitana nova era": "kitana-mk1", "liu kang revenant": "liu-kang-revenant-mk11", "zumbi liu kang": "liu-kang-revenant-mk11", "deus do fogo liu kang": "liu-kang-mk1"}
+    aliases = {"scorpion / hanzo hasashi": "hanzo-hashashi-scorpion-mk11", "sub-zero / kuai liang": "kuai-liang-sub-zero-mk11", "sub-zero / bi-han": "bi-han-sub-zero-mk1", "bi-han sub-zero": "bi-han-sub-zero-mk1", "scorpion / kuai liang": "kuai-liang-scorpion-mk1", "kuai liang scorpion": "kuai-liang-scorpion-mk1", "kitana revenant": "kitana-revenant-mk11", "kitana nova era": "kitana-mk1", "liu kang revenant": "liu-kang-revenant-mk11", "zumbi liu kang": "liu-kang-revenant-mk11", "deus do fogo liu kang": "liu-kang-mk1"}
     return aliases.get(key, key.replace(" ", "-").replace("/", "-"))
 
 
