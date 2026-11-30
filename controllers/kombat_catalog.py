@@ -1357,6 +1357,7 @@ ALIASES = [
     (("shang tsung",), "shang-tsung.jpg"),
     (("shao kahn", "general shao"), "shao-kahn.jpg"),
     (("sub-zero", "bi-han"), "sub-zero-bi-han.jpg"),
+    (("kuai liang scorpion", "scorpion / kuai liang"), "mk1-scorpion.jpg"),
     (("scorpion",), "scorpion.jpg"),
     (("janet cage",), "janet-cage-mortal-kombat-1.jpg"),
     (("ninja mime",), "johnny-cage-ninja-mime-mk11.jpg"),
