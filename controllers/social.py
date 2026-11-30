@@ -48,7 +48,7 @@ def init_app(app):
             ext = original.rsplit(".", 1)[-1].lower() if "." in original else ""
             if ext not in ALLOWED:
                 flash("Formato inválido. Use PNG, JPG, JPEG ou GIF.", "danger")
-                return redirect(url_for("kombat_zone"))
+                return redirect(url_for("kombat_zone"), code=303)
             filename = f"{uuid.uuid4()}.{ext}"
             imagem_binario = arquivo.read()
             imagem_mime = arquivo.mimetype or f"image/{ext}"
@@ -57,11 +57,11 @@ def init_app(app):
             arquivo.save(os.path.join(current_app.config["UPLOAD_FOLDER"], filename))
         if not texto and not filename:
             flash("Adicione uma legenda ou uma imagem para publicar.", "warning")
-            return redirect(url_for("kombat_zone"))
+            return redirect(url_for("kombat_zone"), code=303)
         db.session.add(Post(imagem=filename, imagem_mime=imagem_mime, imagem_binario=imagem_binario, legenda=texto or None, usuario_id=session["usuario_id"], personagem_id=personagem.id if personagem else None))
         db.session.commit()
         flash("Publicação lançada na Kombat Zone.", "success")
-        return redirect(url_for("kombat_zone"))
+        return redirect(url_for("kombat_zone"), code=303)
 
     @app.route("/curtir/<int:post_id>", methods=["POST"])
     def curtir(post_id):
@@ -71,7 +71,7 @@ def init_app(app):
         if like: db.session.delete(like)
         else: db.session.add(Curtida(usuario_id=uid, post_id=post.id))
         db.session.commit()
-        return redirect(url_for("kombat_zone"))
+        return redirect(url_for("kombat_zone"), code=303)
 
     @app.route("/comentar/<int:post_id>", methods=["POST"])
     def comentar(post_id):
@@ -80,18 +80,18 @@ def init_app(app):
         if texto:
             db.session.add(Comentario(texto=texto, usuario_id=session["usuario_id"], post_id=post_id))
             db.session.commit()
-        return redirect(url_for("kombat_zone"))
+        return redirect(url_for("kombat_zone"), code=303)
 
     @app.route("/apagar-publicacao/<int:post_id>", methods=["POST"])
     def apagar_publicacao(post_id):
         post = db.get_or_404(Post, post_id)
         if post.usuario_id != session["usuario_id"]:
             flash("Só o kombatente que publicou pode executar este Fatality.", "danger")
-            return redirect(url_for("kombat_zone"))
+            return redirect(url_for("kombat_zone"), code=303)
         if post.imagem:
             try: os.remove(os.path.join(current_app.config["UPLOAD_FOLDER"], post.imagem))
             except OSError: pass
         db.session.delete(post)
         db.session.commit()
         flash("Publicação removida da Kombat Zone.", "success")
-        return redirect(url_for("kombat_zone"))
+        return redirect(url_for("kombat_zone"), code=303)

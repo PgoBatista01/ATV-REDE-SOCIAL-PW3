@@ -53,7 +53,7 @@ def init_app(app):
             if Usuario.query.filter_by(email=email).first():
                 flash("Este e-mail já pertence a um kombatente. Faça login.", "danger"); return render_template("cadastro.html")
             db.session.add(Usuario(nome=nome[:100], email=email, senha=generate_password_hash(senha, method="scrypt"))); db.session.commit()
-            flash("Cadastro concluído. Entre na Kombat Zone.", "success"); return redirect(url_for("login"))
+            flash("Cadastro concluído. Entre na Kombat Zone.", "success"); return redirect(url_for("login"), code=303)
         return render_template("cadastro.html")
 
     @app.route("/login", methods=["GET", "POST"])
@@ -64,7 +64,7 @@ def init_app(app):
                 flash("Credenciais inválidas. Tente novamente.", "danger"); return render_template("login.html")
             session.clear(); session.permanent = True; session["usuario_id"] = usuario.id; session["usuario_nome"] = usuario.nome; session["usuario_email"] = usuario.email
             flash(f"Bem-vindo à Kombat Zone, {usuario.nome}.", "success"); destino = request.args.get("next")
-            return redirect(destino if destino and destino.startswith("/") else url_for("kombat_zone"))
+            return redirect(destino if destino and destino.startswith("/") else url_for("kombat_zone"), code=303)
         return render_template("login.html")
 
     @app.route("/logout")
