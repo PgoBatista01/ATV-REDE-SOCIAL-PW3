@@ -1367,7 +1367,7 @@ ALIASES = [
     (("zumbi liu kang",), "liu-kang-zumbi.jpg"),
     (("dark raiden",), "d-a-r-k-r-a-i-d-e-n.jpg"),
     (("deus do fogo liu kang",), "liu-kang-2.jpg"),
-    (("imperatriz mileena",), "mileena-kitana-mk1.jpg"),
+    (("imperatriz mileena",), "imperatriz-mileena.jpg"),
     (("kitana nova era", "princesa kitana mk1"), "kitana-mk1.jpg"),
     (("rainha sindel nova era",), "sindel.jpg"),
     (("kung lao",), "kung-lao.jpg"),
@@ -1453,10 +1453,10 @@ POST_ASSETS = {
     35: "takeda-takahashi.jpg",
     20: "mileena-kitana-mk1.jpg",
     70: "kitana-mk1.jpg",
-    79: "mileena-kitana-mk1.jpg",
+    79: "imperatriz-mileena.jpg",
     80: "mileena-kitana-mk1.jpg",
     81: "mileena-kitana-mk1.jpg",
-    94: "liu-kang-zumbi.jpg",
+    94: "liu-kang-revenant.jpg",
     96: "revenant-liu-kang-kitana.jpg",
 }
 

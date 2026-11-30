@@ -39,6 +39,7 @@ VARIANT_PROFILES.update({
     "kitana-mk1": _variant("kitana", "Kitana / MK1", "Kitana da Nova Era", "MK1", "kitana-mk1.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Current_Timeline", "Nesta versão, Kitana é irmã gêmea mais nova de Mileena."),
     "liu-kang-mk1": _variant("liu-kang", "Liu Kang / Deus do Fogo", "Liu Kang da Nova Era", "MK1", "liu-kang.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Current_Timeline", "É o criador da Nova Era, não o Liu Kang Revenant."),
     "liu-kang-classic": _variant("liu-kang", "Liu Kang / Campeão", "Liu Kang campeão do Plano Terreno", "Era clássica", "liu-kang.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang", "Perfil do campeão clássico; não reúne as versões Zumbi, Revenant ou Deus do Fogo."),
+    "imperatriz-mileena": _variant("mileena", "Imperatriz Mileena", "Imperatriz de Outworld", "MK1 / Nova Era", "imperatriz-mileena.jpg", "https://mortalkombat.fandom.com/wiki/Mileena/Current_Timeline", "Esta é a Mileena da Nova Era como imperatriz; não é a clone de Kitana de MK11."),
 })
 
 DEFAULT_ARTIFACTS = {"jade": ("Bastão de Jade", "✦"), "johnny cage": ("Óculos de Johnny", "⌁"), "kenshi": ("Espada Sento", "⚔"), "kung lao": ("Chapéu Shaolin", "◉"), "raiden": ("Relâmpago", "ϟ"), "sonya blade": ("Rádio das Special Forces", "⌁"), "shao kahn": ("Martelo de guerra", "♜"), "mileena": ("Sais tarkatanos", "⚔"), "frost": ("Núcleo criônico", "❄")}

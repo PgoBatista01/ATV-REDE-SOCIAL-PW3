@@ -204,16 +204,16 @@ def seed_checklist_content():
     revenant_liu = personagens["Liu Kang Revenant"]
     same_caption = caption_for_item(next(item for item in CHECKLIST_POSTS if item["num"] == 94))
     posts[94].personagem_id = revenant_kitana.id
-    posts[94].imagem = "characters/liu-kang-zumbi.jpg"
+    posts[94].imagem = "characters/liu-kang-revenant.jpg"
     posts[94].legenda = same_caption
     companion = Post.query.filter_by(personagem_id=revenant_liu.id, curtidas_iniciais=5094).first()
     if not companion:
-        companion = Post(personagem_id=revenant_liu.id, imagem="characters/kitana-mk1.jpg",
+        companion = Post(personagem_id=revenant_liu.id, imagem="characters/kitana-revenant.jpg",
                          imagem_mime="image/jpeg", legenda=same_caption,
                          curtidas_iniciais=5094, data_post=posts[94].data_post + timedelta(minutes=1))
         db.session.add(companion)
     else:
-        companion.imagem = "characters/kitana-mk1.jpg"
+        companion.imagem = "characters/kitana-revenant.jpg"
         companion.legenda = same_caption
     posts[941] = companion
     db.session.flush()
