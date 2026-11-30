@@ -1361,7 +1361,7 @@ ALIASES = [
     (("kameos",), "kameos-mk1.jpg"),
     (("cyber sub-zero",), "mortal-kombat-cyber-sub-zero.jpg"),
     (("revenant liu kang",), "revenant-liu-kang-kitana.jpg"),
-    (("liu kang revenant",), "liu-kang-zumbi.jpg"),
+    (("liu kang revenant",), "revenant-liu-kang-kitana.jpg"),
     (("kitana revenant",), "kitana-mk1.jpg"),
     (("zumbi liu kang",), "liu-kang-zumbi.jpg"),
     (("dark raiden",), "d-a-r-k-r-a-i-d-e-n.jpg"),

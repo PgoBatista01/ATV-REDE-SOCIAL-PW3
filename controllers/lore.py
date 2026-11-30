@@ -29,14 +29,16 @@ VARIANT_PROFILES = {
     "bi-han-sub-zero-mk1": _variant("sub-zero", "Bi-Han / Sub-Zero", "Sub-Zero da Nova Era", "MK1", "sub-zero-bi-han.jpg", "https://mortalkombat.fandom.com/wiki/Bi-Han/Current_Timeline", "Na Nova Era, Bi-Han continua sendo o Sub-Zero e é irmão de Kuai Liang."),
     "kitana-revenant-mkx": _variant("kitana", "Kitana Revenant", "Kitana morta-viva", "MKX / Revenant", "revenant-liu-kang-kitana.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Alternate_Timeline", "Versão Revenant: não é a mesma Kitana viva de MK1."),
     "kitana-revenant-mk11": _variant("kitana", "Kitana Revenant", "Kitana morta-viva de MK11", "MK11 / Revenant", "revenant-liu-kang-kitana.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Alternate_Timeline", "Versão morta-viva ligada ao Netherrealm."),
-    "liu-kang-revenant-mkx": _variant("liu-kang", "Liu Kang Revenant", "Liu Kang morto-vivo", "MKX / Revenant", "liu-kang-zumbi.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Não confundir com o Deus do Fogo de MK1."),
-    "liu-kang-revenant-mk11": _variant("liu-kang", "Liu Kang Revenant", "Liu Kang morto-vivo de MK11", "MK11 / Revenant", "liu-kang-zumbi.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Versão corrompida e antagonista de outra continuidade."),
+    "liu-kang-revenant-mkx": _variant("liu-kang", "Liu Kang Revenant", "Liu Kang Revenant de MKX", "MKX / Revenant", "revenant-liu-kang-kitana.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Versão Revenant ligada ao Netherrealm; não é o Liu Kang Zumbi nem o Deus do Fogo."),
+    "liu-kang-revenant-mk11": _variant("liu-kang", "Liu Kang Revenant", "Liu Kang Revenant de MK11", "MK11 / Revenant", "revenant-liu-kang-kitana.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Versão corrompida e antagonista; não confundir com Liu Kang Zumbi ou com o Deus do Fogo."),
+    "liu-kang-zumbi": _variant("liu-kang", "Liu Kang Zumbi", "Liu Kang Zumbi", "Linha do tempo zumbi", "liu-kang-zumbi.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Esta é a versão Zumbi, separada do Revenant e do Deus do Fogo."),
 }
 
 VARIANT_PROFILES.update({
     "kitana-mk11": _variant("kitana", "Kitana / MK11", "Kitana da linha do tempo de MK11", "MK11", "kitana-mk-11.jpg", "https://mortalkombat.fandom.com/wiki/Kitana", "Nesta versão, Kitana é filha de Sindel e foi criada por Shao Kahn."),
     "kitana-mk1": _variant("kitana", "Kitana / MK1", "Kitana da Nova Era", "MK1", "kitana-mk1.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Current_Timeline", "Nesta versão, Kitana é irmã gêmea mais nova de Mileena."),
     "liu-kang-mk1": _variant("liu-kang", "Liu Kang / Deus do Fogo", "Liu Kang da Nova Era", "MK1", "liu-kang.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Current_Timeline", "É o criador da Nova Era, não o Liu Kang Revenant."),
+    "liu-kang-classic": _variant("liu-kang", "Liu Kang / Campeão", "Liu Kang campeão do Plano Terreno", "Era clássica", "liu-kang.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang", "Perfil do campeão clássico; não reúne as versões Zumbi, Revenant ou Deus do Fogo."),
 })
 
 DEFAULT_ARTIFACTS = {"jade": ("Bastão de Jade", "✦"), "johnny cage": ("Óculos de Johnny", "⌁"), "kenshi": ("Espada Sento", "⚔"), "kung lao": ("Chapéu Shaolin", "◉"), "raiden": ("Relâmpago", "ϟ"), "sonya blade": ("Rádio das Special Forces", "⌁"), "shao kahn": ("Martelo de guerra", "♜"), "mileena": ("Sais tarkatanos", "⚔"), "frost": ("Núcleo criônico", "❄")}
@@ -44,7 +46,7 @@ DEFAULT_ARTIFACTS = {"jade": ("Bastão de Jade", "✦"), "johnny cage": ("Óculo
 
 def profile_slug_for_name(name):
     key = (name or "").casefold().strip()
-    aliases = {"scorpion / hanzo hasashi": "hanzo-hashashi-scorpion-mk11", "sub-zero / kuai liang": "kuai-liang-sub-zero-mk11", "sub-zero / bi-han": "bi-han-sub-zero-mk1", "bi-han sub-zero": "bi-han-sub-zero-mk1", "scorpion / kuai liang": "kuai-liang-scorpion-mk1", "kuai liang scorpion": "kuai-liang-scorpion-mk1", "kitana revenant": "kitana-revenant-mk11", "kitana nova era": "kitana-mk1", "liu kang revenant": "liu-kang-revenant-mk11", "zumbi liu kang": "liu-kang-revenant-mk11", "deus do fogo liu kang": "liu-kang-mk1"}
+    aliases = {"scorpion / hanzo hasashi": "hanzo-hashashi-scorpion-mk11", "sub-zero / kuai liang": "kuai-liang-sub-zero-mk11", "sub-zero / bi-han": "bi-han-sub-zero-mk1", "bi-han sub-zero": "bi-han-sub-zero-mk1", "scorpion / kuai liang": "kuai-liang-scorpion-mk1", "kuai liang scorpion": "kuai-liang-scorpion-mk1", "kitana revenant": "kitana-revenant-mk11", "kitana nova era": "kitana-mk1", "liu kang": "liu-kang-classic", "liu kang revenant": "liu-kang-revenant-mk11", "zumbi liu kang": "liu-kang-zumbi", "deus do fogo liu kang": "liu-kang-mk1"}
     return aliases.get(key, key.replace(" ", "-").replace("/", "-"))
 
 
@@ -67,6 +69,8 @@ def init_app(app):
 
     @app.route("/personagem/<slug>")
     def personagem_perfil(slug):
+        if slug == "liu-kang":
+            slug = "liu-kang-classic"
         profile = VARIANT_PROFILES.get(slug) or CORE_PROFILES.get(slug)
         personagem = None
         for item in Personagem.query.all():
