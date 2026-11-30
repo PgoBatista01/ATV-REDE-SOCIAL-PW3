@@ -1,8 +1,8 @@
 import os
 import uuid
-from flask import Response, current_app, flash, redirect, render_template, request, session, url_for
+from flask import Response, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
-from models.database import Comentario, Curtida, Personagem, Post, db
+from models.database import Comentario, Curtida, Personagem, Post, Repost, db
 from controllers.kombat_catalog import asset_for_name, has_profile_asset
 
 ALLOWED = {"png", "jpg", "jpeg", "gif"}
@@ -25,6 +25,7 @@ def init_app(app):
                        if personagem.id in active_ids and has_profile_asset(personagem.nome)]
         uid = session.get("usuario_id")
         curtidas = {item.post_id for item in Curtida.query.filter_by(usuario_id=uid).all()} if uid else set()
+        reposts = {item.post_id for item in Repost.query.filter_by(usuario_id=uid).all()} if uid else set()
         imagens_personagens = {}
         for personagem in personagens:
             asset = asset_for_name(personagem.nome)
@@ -32,7 +33,7 @@ def init_app(app):
             slug = personagem.nome.lower().replace(" ", "-")
             imagens_personagens[personagem.id] = asset if os.path.exists(asset_path) else f"{slug}.svg"
         return render_template("feed_mk.html", posts=posts, personagens=personagens, curtidas=curtidas,
-                               imagens_personagens=imagens_personagens)
+                               reposts=reposts, imagens_personagens=imagens_personagens)
 
     @app.route("/publicar", methods=["POST"])
     def publicar():
@@ -66,11 +67,33 @@ def init_app(app):
     @app.route("/curtir/<int:post_id>", methods=["POST"])
     def curtir(post_id):
         post = db.get_or_404(Post, post_id)
-        uid = session["usuario_id"]
+        uid = session.get("usuario_id")
+        if not uid:
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return jsonify(error="Faça login para curtir.", login=url_for("login", next=request.path)), 401
+            return redirect(url_for("login", next=request.path), code=303)
         like = Curtida.query.filter_by(usuario_id=uid, post_id=post.id).first()
         if like: db.session.delete(like)
         else: db.session.add(Curtida(usuario_id=uid, post_id=post.id))
         db.session.commit()
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return jsonify(liked=like is None, total=post.total_curtidas)
+        return redirect(url_for("kombat_zone"), code=303)
+
+    @app.route("/repostar/<int:post_id>", methods=["POST"])
+    def repostar(post_id):
+        post = db.get_or_404(Post, post_id)
+        uid = session.get("usuario_id")
+        if not uid:
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return jsonify(error="Faça login para repostar.", login=url_for("login", next=request.path)), 401
+            return redirect(url_for("login", next=request.path), code=303)
+        repost = Repost.query.filter_by(usuario_id=uid, post_id=post.id).first()
+        if repost: db.session.delete(repost)
+        else: db.session.add(Repost(usuario_id=uid, post_id=post.id))
+        db.session.commit()
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return jsonify(reposted=repost is None, total=post.total_reposts)
         return redirect(url_for("kombat_zone"), code=303)
 
     @app.route("/comentar/<int:post_id>", methods=["POST"])

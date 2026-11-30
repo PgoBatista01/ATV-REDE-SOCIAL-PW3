@@ -47,7 +47,38 @@ function sharePost(button) {
   }
 }
 
-function repost(button) {
-  const old = button.innerHTML; button.innerHTML = '✓ <span>REPOSTADO</span>'; button.classList.add('liked');
-  setTimeout(() => { button.innerHTML = old; button.classList.remove('liked'); }, 1800);
+async function socialRequest(url) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+    credentials: 'same-origin'
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && data.login) window.location.href = data.login;
+  if (!response.ok) throw new Error(data.error || 'Não foi possível atualizar a publicação.');
+  return data;
 }
+
+document.addEventListener('submit', async event => {
+  const form = event.target.closest('.like-form');
+  if (!form) return;
+  event.preventDefault();
+  const button = form.querySelector('button');
+  try {
+    const data = await socialRequest(form.action);
+    button.classList.toggle('liked', data.liked);
+    button.querySelector('b').textContent = data.total;
+    button.querySelector('span').textContent = data.liked ? 'CURTIDO' : 'CURTIR';
+  } catch (error) { window.alert(error.message); }
+});
+
+document.addEventListener('click', async event => {
+  const button = event.target.closest('.repost-button');
+  if (!button) return;
+  try {
+    const data = await socialRequest(`/repostar/${button.dataset.postId}`);
+    button.classList.toggle('liked', data.reposted);
+    button.querySelector('b').textContent = data.total;
+    button.querySelector('span').textContent = data.reposted ? 'REPOSTADO' : 'REPOSTAR';
+  } catch (error) { window.alert(error.message); }
+});

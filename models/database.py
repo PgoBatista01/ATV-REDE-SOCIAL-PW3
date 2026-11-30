@@ -35,6 +35,7 @@ class Post(db.Model):
     personagem_id = db.Column(db.Integer, db.ForeignKey("personagem.id"), nullable=True)
     curtidas_iniciais = db.Column(db.Integer, default=0, nullable=False)
     curtidas = db.relationship("Curtida", backref="publicacao", cascade="all, delete-orphan", lazy=True)
+    reposts = db.relationship("Repost", backref="publicacao", cascade="all, delete-orphan", lazy=True)
     comentarios = db.relationship("Comentario", backref="publicacao", cascade="all, delete-orphan", lazy=True)
 
     @property
@@ -57,12 +58,24 @@ class Post(db.Model):
     def total_curtidas(self):
         return self.curtidas_iniciais + len(self.curtidas)
 
+    @property
+    def total_reposts(self):
+        return len(self.reposts)
+
 
 class Curtida(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=False)
     post_id = db.Column(db.Integer, db.ForeignKey("post.id"), nullable=False)
     __table_args__ = (db.UniqueConstraint("usuario_id", "post_id", name="unique_curtida"),)
+
+
+class Repost(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=False)
+    post_id = db.Column(db.Integer, db.ForeignKey("post.id"), nullable=False)
+    criado_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    __table_args__ = (db.UniqueConstraint("usuario_id", "post_id", name="unique_repost"),)
 
 
 class Comentario(db.Model):
