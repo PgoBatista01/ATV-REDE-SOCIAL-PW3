@@ -1,0 +1,88 @@
+from flask import render_template
+from models.database import Personagem
+
+
+CORE_PROFILES = {
+    "kitana": {"nome": "Kitana", "titulo": "Princesa de Edenia", "reino": "Edenia", "artefato": "Leques de aço", "icone": "🪭", "wiki": "https://mortalkombat.fandom.com/wiki/Kitana", "curiosidades": ["Em MK11, Kitana é filha de Sindel e foi criada por Shao Kahn.", "Na Nova Era de MK1, Kitana é irmã gêmea mais nova de Mileena e protege o segredo de Tarkat.", "Kitana Revenant é uma versão morta-viva de outra continuidade e não deve ser misturada com a princesa viva de MK1."], "eras": [("MK11", "kitana-mk-11.jpg", "Princesa e Kahn de Outworld na linha do tempo de Kronika."), ("MK1", "kitana-mk1.jpg", "Irmã gêmea de Mileena e princesa da Nova Era."), ("Revenant", "revenant-liu-kang-kitana.jpg", "Versão morta-viva ligada ao Netherrealm.")], "post_ideia": "Kitana explica ao fandom por que a origem da irmã muda conforme a linha do tempo."},
+    "mileena": {"nome": "Mileena", "titulo": "Imperatriz de Outworld / Princesa Tarkat", "reino": "Outworld", "artefato": "Sais tarkatanos", "icone": "⚔", "wiki": "https://mortalkombat.fandom.com/wiki/Mileena", "curiosidades": ["Em MK11, Mileena é clone/híbrida de Kitana, criada por Shang Tsung nas flesh pits.", "Em MK1, Mileena é a irmã gêmea biológica mais velha de Kitana, filha de Sindel e Jerrod.", "A Tarkat de MK1 é uma doença dessa continuidade e não explica automaticamente o visual de Mileena em MK11."], "eras": [("MK11", "mileena.jpg", "Clone de Kitana e rival pelo trono de Outworld."), ("MK1", "mileena.jpg", "Herdeira afetada por Tarkat e irmã mais velha de Kitana.")], "post_ideia": "Mileena conta a diferença entre ser criada nas flesh pits e nascer como herdeira de Sindel."},
+    "liu-kang": {"nome": "Liu Kang", "titulo": "Deus do Fogo", "reino": "Earthrealm", "artefato": "Dragão de fogo", "icone": "🐉", "wiki": "https://mortalkombat.fandom.com/wiki/Liu_Kang", "curiosidades": ["Liu Kang e Kitana têm um romance recorrente nas continuidades clássica e anterior à Nova Era.", "Liu Kang Revenant é uma versão corrompida e antagonista, não o mesmo personagem que o Deus do Fogo.", "Em MK1, Liu Kang reescreve o universo como Deus do Fogo."], "eras": [("MK11", "liu-kang-2.jpg", "Campeão vivo e, depois, Deus do Fogo."), ("MK1", "liu-kang.jpg", "Criador da Nova Era e protetor dos reinos."), ("Revenant", "liu-kang-zumbi.jpg", "Soberano morto-vivo do Netherrealm.")], "post_ideia": "Liu Kang narra como o fogo pode ser criação, destino e responsabilidade."},
+    "scorpion": {"nome": "Scorpion", "titulo": "Guardião do Shirai Ryu", "reino": "Earthrealm", "artefato": "Kunai e escorpião", "icone": "🦂", "wiki": "https://mortalkombat.fandom.com/wiki/Scorpion", "curiosidades": ["Em MK11, Scorpion é Hanzo Hasashi; em MK1, o manto de Scorpion é assumido por Kuai Liang.", "A troca de identidade em MK1 também muda parentescos, motivações e o conflito com Bi-Han."], "eras": [("MK11", "mk1-scorpion.jpg", "Hanzo Hasashi, fogo, vingança e Shirai Ryu."), ("MK1", "mk1-scorpion.jpg", "Kuai Liang em uma Nova Era reimaginada.")], "post_ideia": "Quiz: quem veste o manto de Scorpion em cada linha do tempo?"},
+    "sub-zero": {"nome": "Sub-Zero", "titulo": "Grão-Mestre Lin Kuei", "reino": "Earthrealm", "artefato": "Medalhão de gelo", "icone": "❄", "wiki": "https://mortalkombat.fandom.com/wiki/Sub-Zero", "curiosidades": ["Em MK11, o Sub-Zero é Kuai Liang; Bi-Han foi o Sub-Zero original.", "Em MK1, Bi-Han mantém o manto de Sub-Zero e entra em conflito ideológico com o irmão Kuai Liang, que se tornou Scorpion."], "eras": [("MK11", "kuai-liang-sub-zero-mk11.jpg", "Kuai Liang, irmão de Bi-Han."), ("MK1", "sub-zero-bi-han.jpg", "Bi-Han, irmão mais velho e ambicioso.")], "post_ideia": "Desafio de identidade: associe cada Sub-Zero ao seu nome verdadeiro."},
+    "tanya": {"nome": "Tanya", "titulo": "Líder Umgadi", "reino": "Outworld", "artefato": "Bastão Umgadi", "icone": "✦", "wiki": "https://mortalkombat.fandom.com/wiki/Tanya/Current_Timeline", "curiosidades": ["Em MK1, Tanya protege a família real como guerreira Umgadi.", "O romance secreto com Mileena é cânone em MK1; Taleena é o nome usado pelo fandom para o ship."], "eras": [("MK1", "tanya-mk1.jpg", "Guardiã da família real e parceira de Mileena na Nova Era.")], "post_ideia": "Tanya escreve sobre o conflito entre dever, votos Umgadi e afeto por Mileena."},
+    "sindel": {"nome": "Sindel", "titulo": "Imperatriz de Outworld", "reino": "Outworld", "artefato": "Coroa e grito sônico", "icone": "♛", "wiki": "https://mortalkombat.fandom.com/wiki/Sindel", "curiosidades": ["Em MK11/Aftermath, Sindel é apresentada como vilã aliada a Shao Kahn.", "Em MK1, Sindel é mãe das gêmeas Mileena e Kitana, com postura mais protetora e política."], "eras": [("MK11", "sindel-mk11.jpg", "Rainha vilã e aliada de Shao Kahn."), ("MK1", "sindel.jpg", "Imperatriz e mãe das gêmeas da Nova Era.")], "post_ideia": "Sindel responde: duas eras, duas mães e duas histórias de Outworld."},
+    "shang-tsung": {"nome": "Shang Tsung", "titulo": "Feiticeiro das almas", "reino": "Outworld", "artefato": "Ampulheta das almas", "icone": "🐍", "wiki": "https://mortalkombat.fandom.com/wiki/Shang_Tsung", "curiosidades": ["Na continuidade anterior, Shang Tsung está ligado à criação de Mileena nas flesh pits.", "A formulação segura é clone/híbrida criada nas flesh pits com material de Kitana e traços Tarkatanos."], "eras": [("MK11", "shang-tsung.jpg", "Feiticeiro, manipulador e mestre das almas."), ("MK1", "shang-tsung-2.jpg", "Versão reimaginada e ambiciosa da Nova Era.")], "post_ideia": "Shang Tsung tenta contar a origem de Mileena, mas os outros corrigem suas meias-verdades."},
+}
+
+
+def _variant(base, nome, titulo, era, imagem, wiki=None, extra=None):
+    profile = dict(CORE_PROFILES[base])
+    profile.update({"nome": nome, "titulo": titulo, "eras": [(era, imagem, titulo)], "wiki": wiki or profile["wiki"]})
+    profile["curiosidades"] = list(profile["curiosidades"]) + ([extra] if extra else [])
+    return profile
+
+
+VARIANT_PROFILES = {
+    "hanzo-hashashi-scorpion-mk11": _variant("scorpion", "Hanzo Hasashi / Scorpion", "Scorpion de MK11", "MK11", "mk1-scorpion.jpg", "https://mortalkombat.fandom.com/wiki/Hanzo_Hasashi", "Identidade: Hanzo Hasashi. Nesta continuidade, Kuai Liang é o Sub-Zero vivo.") ,
+    "kuai-liang-sub-zero-mk11": _variant("sub-zero", "Kuai Liang / Sub-Zero", "Sub-Zero de MK11", "MK11", "kuai-liang-sub-zero-mk11.jpg", "https://mortalkombat.fandom.com/wiki/Kuai_Liang", "Identidade: Kuai Liang. Hanzo Hasashi é o Scorpion desta era."),
+    "bi-han-sub-zero-mk11": _variant("sub-zero", "Bi-Han / Sub-Zero original", "Sub-Zero original da era anterior", "MK11 / continuidade anterior", "sub-zero-bi-han.jpg", "https://mortalkombat.fandom.com/wiki/Bi-Han", "Bi-Han foi o primeiro Sub-Zero e não deve ser confundido com Kuai Liang."),
+    "kuai-liang-scorpion-mk1": _variant("scorpion", "Kuai Liang / Scorpion", "Scorpion da Nova Era", "MK1", "mk1-scorpion.jpg", "https://mortalkombat.fandom.com/wiki/Kuai_Liang/Current_Timeline", "Na Nova Era de Liu Kang, Kuai Liang assume o manto de Scorpion."),
+    "bi-han-sub-zero-mk1": _variant("sub-zero", "Bi-Han / Sub-Zero", "Sub-Zero da Nova Era", "MK1", "sub-zero-bi-han.jpg", "https://mortalkombat.fandom.com/wiki/Bi-Han/Current_Timeline", "Na Nova Era, Bi-Han continua sendo o Sub-Zero e é irmão de Kuai Liang."),
+    "kitana-revenant-mkx": _variant("kitana", "Kitana Revenant", "Kitana morta-viva", "MKX / Revenant", "revenant-liu-kang-kitana.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Alternate_Timeline", "Versão Revenant: não é a mesma Kitana viva de MK1."),
+    "kitana-revenant-mk11": _variant("kitana", "Kitana Revenant", "Kitana morta-viva de MK11", "MK11 / Revenant", "revenant-liu-kang-kitana.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Alternate_Timeline", "Versão morta-viva ligada ao Netherrealm."),
+    "liu-kang-revenant-mkx": _variant("liu-kang", "Liu Kang Revenant", "Liu Kang morto-vivo", "MKX / Revenant", "liu-kang-zumbi.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Não confundir com o Deus do Fogo de MK1."),
+    "liu-kang-revenant-mk11": _variant("liu-kang", "Liu Kang Revenant", "Liu Kang morto-vivo de MK11", "MK11 / Revenant", "liu-kang-zumbi.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Alternate_Timeline", "Versão corrompida e antagonista de outra continuidade."),
+}
+
+VARIANT_PROFILES.update({
+    "kitana-mk11": _variant("kitana", "Kitana / MK11", "Kitana da linha do tempo de MK11", "MK11", "kitana-mk-11.jpg", "https://mortalkombat.fandom.com/wiki/Kitana", "Nesta versão, Kitana é filha de Sindel e foi criada por Shao Kahn."),
+    "kitana-mk1": _variant("kitana", "Kitana / MK1", "Kitana da Nova Era", "MK1", "kitana-mk1.jpg", "https://mortalkombat.fandom.com/wiki/Kitana/Current_Timeline", "Nesta versão, Kitana é irmã gêmea mais nova de Mileena."),
+    "liu-kang-mk1": _variant("liu-kang", "Liu Kang / Deus do Fogo", "Liu Kang da Nova Era", "MK1", "liu-kang.jpg", "https://mortalkombat.fandom.com/wiki/Liu_Kang/Current_Timeline", "É o criador da Nova Era, não o Liu Kang Revenant."),
+})
+
+DEFAULT_ARTIFACTS = {"jade": ("Bastão de Jade", "✦"), "johnny cage": ("Óculos de Johnny", "⌁"), "kenshi": ("Espada Sento", "⚔"), "kung lao": ("Chapéu Shaolin", "◉"), "raiden": ("Relâmpago", "ϟ"), "sonya blade": ("Rádio das Special Forces", "⌁"), "shao kahn": ("Martelo de guerra", "♜"), "mileena": ("Sais tarkatanos", "⚔"), "frost": ("Núcleo criônico", "❄")}
+
+
+def profile_slug_for_name(name):
+    key = (name or "").casefold().strip()
+    aliases = {"scorpion / hanzo hasashi": "hanzo-hashashi-scorpion-mk11", "sub-zero / kuai liang": "kuai-liang-sub-zero-mk11", "sub-zero / bi-han": "bi-han-sub-zero-mk11", "bi-han sub-zero": "bi-han-sub-zero-mk11", "scorpion / kuai liang": "kuai-liang-scorpion-mk1", "kuai liang scorpion": "kuai-liang-scorpion-mk1", "kitana revenant": "kitana-revenant-mk11", "kitana nova era": "kitana-mk1", "liu kang revenant": "liu-kang-revenant-mk11", "zumbi liu kang": "liu-kang-revenant-mk11", "deus do fogo liu kang": "liu-kang-mk1"}
+    return aliases.get(key, key.replace(" ", "-").replace("/", "-"))
+
+
+def _profile_for(personagem):
+    slug = profile_slug_for_name(personagem.nome)
+    if slug in VARIANT_PROFILES:
+        return slug, VARIANT_PROFILES[slug]
+    if slug in CORE_PROFILES:
+        return slug, CORE_PROFILES[slug]
+    key = personagem.nome.casefold()
+    for core_slug, profile in CORE_PROFILES.items():
+        if key == core_slug or key == profile["nome"].casefold():
+            return core_slug, profile
+    artifact, icon = DEFAULT_ARTIFACTS.get(key, (f"Relíquia de {personagem.nome}", "✦"))
+    return slug, {"nome": personagem.nome, "titulo": personagem.titulo, "reino": personagem.reino, "artefato": artifact, "icone": icon, "wiki": f"https://mortalkombat.fandom.com/wiki/{personagem.nome.replace(' ', '_')}", "curiosidades": [f"Perfil catalogado da Kombat Zone: {personagem.descricao or personagem.titulo}.", "Use a página da comunidade para comparar esta versão com outras linhas do tempo."], "eras": [("Perfil da comunidade", None, personagem.titulo)], "post_ideia": f"{personagem.nome} conta uma curiosidade sobre seu reino."}
+
+
+def init_app(app):
+    app.jinja_env.globals["profile_slug_for_name"] = profile_slug_for_name
+
+    @app.route("/personagem/<slug>")
+    def personagem_perfil(slug):
+        profile = VARIANT_PROFILES.get(slug) or CORE_PROFILES.get(slug)
+        personagem = None
+        for item in Personagem.query.all():
+            current_slug, candidate = _profile_for(item)
+            if current_slug == slug:
+                personagem, profile = item, profile or candidate
+                break
+        if not profile:
+            from flask import abort
+            abort(404)
+        return render_template("personagem.html", profile=profile, personagem=personagem, slug=slug)
+
+    @app.route("/desafios")
+    def desafios():
+        return render_template("desafios.html", profiles=list(CORE_PROFILES.values()))
+
+    @app.route("/arsenal")
+    def arsenal():
+        return render_template("arsenal.html")

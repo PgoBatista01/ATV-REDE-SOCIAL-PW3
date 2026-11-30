@@ -6,7 +6,7 @@ from models.database import Usuario, db
 def init_app(app):
     @app.before_request
     def exigir_login():
-        endpoints_publicos = {"home", "login", "cadastro", "static", "health", "manus_routes", "kombat_zone", "personagem_perfil", "desafios"}
+        endpoints_publicos = {"home", "login", "cadastro", "static", "health", "manus_routes", "kombat_zone", "personagem_perfil", "desafios", "arsenal"}
         if request.endpoint in endpoints_publicos or request.endpoint is None:
             return None
         if "usuario_id" not in session:
