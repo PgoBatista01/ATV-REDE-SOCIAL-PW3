@@ -30,12 +30,16 @@ if database_url:
         engine_options["connect_args"] = {"ssl": {}}
 
 app = Flask(__name__, template_folder="views")
+public_https = os.environ.get("KOMBAT_PUBLIC_HTTPS", "1") == "1"
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY", "mk-kombat-zone-chave-local"),
     SQLALCHEMY_DATABASE_URI=database_url or f"mysql+pymysql://{mysql_user}:{mysql_password}@{mysql_host}:{mysql_port}/{mysql_database}?charset=utf8mb4",
     SQLALCHEMY_ENGINE_OPTIONS=engine_options,
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     PERMANENT_SESSION_LIFETIME=3600,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="None" if public_https else "Lax",
+    SESSION_COOKIE_SECURE=public_https,
     UPLOAD_FOLDER=os.path.join(BASE_DIR, "static", "uploads"),
     MAX_CONTENT_LENGTH=16 * 1024 * 1024,
 )
