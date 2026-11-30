@@ -1,5 +1,5 @@
 from flask import render_template
-from models.database import Personagem
+from models.database import Personagem, Post
 
 
 CORE_PROFILES = {
@@ -77,7 +77,13 @@ def init_app(app):
         if not profile:
             from flask import abort
             abort(404)
-        return render_template("personagem.html", profile=profile, personagem=personagem, slug=slug)
+        posts = []
+        if personagem:
+            posts = (Post.query.filter_by(personagem_id=personagem.id)
+                     .order_by(Post.data_post.desc(), Post.id.desc())
+                     .limit(18).all())
+        return render_template("personagem.html", profile=profile, personagem=personagem,
+                               slug=slug, posts=posts)
 
     @app.route("/desafios")
     def desafios():

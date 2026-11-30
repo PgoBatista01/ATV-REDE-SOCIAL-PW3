@@ -8,8 +8,8 @@ from sqlalchemy.engine import make_url
 from models.database import db, Personagem, Post, Usuario, Comentario
 from controllers import routes, chat, social, lore
 from controllers.kombat_catalog import (CHECKLIST_POSTS, IDEAS_100, RELATION_POST_ASSETS,
-                                        RELATION_POST_CAPTIONS, asset_for_item, asset_for_name,
-                                        caption_for_item, section_for_number)
+                                        RELATION_POST_CAPTIONS, POST_ASSETS, asset_for_item,
+                                        asset_for_name, caption_for_item, section_for_number)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 mysql_user = os.environ.get("MYSQL_USER", "root")
@@ -177,17 +177,22 @@ def seed_checklist_content():
             post = Post.query.filter_by(curtidas_iniciais=likes_seed).filter(
                 Post.imagem.in_(("characters/revenant-liu-kang-kitana.jpg", "characters/liu-kang-zumbi.jpg"))
             ).first()
-        asset = asset_for_item(item)
+        # Posts de frase não recebem automaticamente o avatar do autor.
+        # Imagens só entram quando foram escolhidas explicitamente como registro
+        # de rivalidade, parentesco, amizade ou outra relação da lore.
+        asset = POST_ASSETS.get(item["num"])
         if not post:
-            post = Post(personagem_id=personagens[nome].id, imagem=f"characters/{asset}",
-                        imagem_mime="image/jpeg", legenda=caption_for_item(item)[:1000],
+            post = Post(personagem_id=personagens[nome].id,
+                        imagem=f"characters/{asset}" if asset else None,
+                        imagem_mime="image/jpeg" if asset else None,
+                        legenda=caption_for_item(item)[:1000],
                         curtidas_iniciais=likes_seed,
                         data_post=agora - timedelta(minutes=(104 - item["num"]) * 7))
             db.session.add(post)
         else:
             post.personagem_id = personagens[nome].id
-            post.imagem = f"characters/{asset}"
-            post.imagem_mime = "image/jpeg"
+            post.imagem = f"characters/{asset}" if asset else None
+            post.imagem_mime = "image/jpeg" if asset else None
             post.legenda = caption_for_item(item)[:1000]
             post.curtidas_iniciais = likes_seed
         posts[item["num"]] = post
@@ -254,9 +259,9 @@ def seed_checklist_content():
             db.session.add(post)
         post.personagem_id = personagem.id
         relation_key = (idea["character"], idea["character_index"])
-        post_asset = RELATION_POST_ASSETS.get(relation_key, asset_for_name(profile_name))
-        post.imagem = f"characters/{post_asset}"
-        post.imagem_mime = "image/jpeg"
+        post_asset = RELATION_POST_ASSETS.get(relation_key)
+        post.imagem = f"characters/{post_asset}" if post_asset else None
+        post.imagem_mime = "image/jpeg" if post_asset else None
         post.legenda = RELATION_POST_CAPTIONS.get(relation_key, idea["caption"])[:1000]
         post.curtidas_iniciais = likes_seed
     db.session.flush()

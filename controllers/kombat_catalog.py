@@ -1444,17 +1444,17 @@ def asset_for_name(name: str) -> str:
 
 
 POST_ASSETS = {
-    6: "liu-kang.jpg",
-    8: "kitana-mk1.jpg",
+    6: "kitana-mk1.jpg",
+    8: "mileena-kitana-mk1.jpg",
     9: "kitana-mk-11.jpg",
     35: "takeda-takahashi.jpg",
-    20: "sindel-mk11.jpg",
-    70: "liu-kang-2.jpg",
+    20: "mileena-kitana-mk1.jpg",
+    70: "kitana-mk1.jpg",
     79: "mileena-kitana-mk1.jpg",
     80: "mileena-kitana-mk1.jpg",
-    81: "sindel.jpg",
+    81: "mileena-kitana-mk1.jpg",
     94: "liu-kang-zumbi.jpg",
-    96: "liu-kang-zumbi.jpg",
+    96: "revenant-liu-kang-kitana.jpg",
 }
 
 SPECIAL_CAPTIONS = {

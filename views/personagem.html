@@ -3,7 +3,62 @@
 {% block body_class %}lore-ui{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/lore.css') }}">{% endblock %}
 {% block content %}
-<section class="lore-hero"><div><p class="eyebrow">ARQUIVO DE LORE · {{ profile.reino|upper }}</p><h1>{{ profile.nome }}</h1><p class="lore-title">{{ profile.titulo }}</p><p class="lore-intro">{{ profile.post_ideia }}</p><div class="lore-actions"><a class="lore-button" href="{{ profile.wiki }}" target="_blank" rel="noopener">ABRIR FICHA NA WIKI ↗</a><a class="lore-link" href="{{ url_for('kombat_zone') }}#feed">Voltar à arena</a></div></div><div class="artifact-panel"><a href="{{ profile.wiki }}" target="_blank" rel="noopener" class="artifact" title="Abrir ficha de {{ profile.nome }}"><span>{{ profile.icone }}</span><small>{{ profile.artefato }}</small><b>CLIQUE PARA INVESTIGAR</b></a></div></section>
-<section class="lore-grid"><div class="lore-main"><div class="lore-card"><p class="eyebrow">CURIOSIDADES DO FANDOM</p><h2>O que {{ profile.nome }} contaria?</h2>{% for curiosity in profile.curiosidades %}<article class="curiosity"><span>{{ '%02d'|format(loop.index) }}</span><p>{{ curiosity }}</p></article>{% endfor %}</div><div class="lore-card"><p class="eyebrow">VERSÕES SEPARADAS</p><h2>Não misture as linhas do tempo</h2><div class="era-list">{% for era, image, description in profile.eras %}<article class="era-card">{% if image %}<img src="{{ url_for('static', filename='characters/' ~ image) }}" alt="{{ profile.nome }} {{ era }}">{% else %}<div class="era-placeholder">✦</div>{% endif %}<div><b>{{ era }}</b><p>{{ description }}</p></div></article>{% endfor %}</div></div></div><aside class="lore-side"><div class="lore-card challenge-card"><p class="eyebrow">MINI DESAFIO</p><h3>Você conhece {{ profile.nome }}?</h3><p id="challengeQuestion">Clique para testar sua memória.</p><button class="lore-button small" id="challengeButton" type="button">COMEÇAR</button><p id="challengeResult" class="challenge-result"></p></div><div class="lore-card"><p class="eyebrow">POST SUGERIDO</p><p>“{{ profile.post_ideia }}”</p><a class="lore-link" href="{{ url_for('kombat_zone') }}#nova-publicacao">Levar para a arena ↗</a></div></aside></section>
+<section class="lore-hero">
+  <div>
+    <p class="eyebrow">ARQUIVO DE LORE · {{ profile.reino|upper }}</p>
+    <h1>{{ profile.nome }}</h1>
+    <p class="lore-title">{{ profile.titulo }}</p>
+    <p class="lore-intro">{{ profile.post_ideia }}</p>
+    <div class="lore-actions">
+      <a class="lore-button" href="{{ profile.wiki }}" target="_blank" rel="noopener">ABRIR FICHA NA WIKI ↗</a>
+      <a class="lore-link" href="{{ url_for('kombat_zone') }}#feed">Voltar à arena</a>
+    </div>
+  </div>
+  <div class="artifact-panel"><a href="{{ profile.wiki }}" target="_blank" rel="noopener" class="artifact" title="Abrir ficha de {{ profile.nome }}"><span>{{ profile.icone }}</span><small>{{ profile.artefato }}</small><b>CLIQUE PARA INVESTIGAR</b></a></div>
+</section>
+<section class="lore-grid">
+  <div class="lore-main">
+    <div class="lore-card">
+      <p class="eyebrow">CURIOSIDADES DO FANDOM</p>
+      <h2>O que {{ profile.nome }} contaria?</h2>
+      {% for curiosity in profile.curiosidades %}<article class="curiosity"><span>{{ '%02d'|format(loop.index) }}</span><p>{{ curiosity }}</p></article>{% endfor %}
+    </div>
+    <div class="lore-card">
+      <p class="eyebrow">VERSÕES SEPARADAS</p>
+      <h2>Não misture as linhas do tempo</h2>
+      <div class="era-list">
+        {% for era, image, description in profile.eras %}
+        <article class="era-card">
+          {% if image %}<img src="{{ url_for('static', filename='characters/' ~ image) }}" alt="{{ profile.nome }} {{ era }}">{% else %}<div class="era-placeholder">✦</div>{% endif %}
+          <div><b>{{ era }}</b><p>{{ description }}</p></div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="lore-card profile-posts-card">
+      <p class="eyebrow">MEMÓRIA DA ARENA</p>
+      <h2>Publicações de {{ profile.nome }}</h2>
+      <p class="section-note">Aqui ficam as mensagens antigas desta versão do personagem. Frases aparecem como texto; fotos só entram quando registram alguém ou algo ligado à lore.</p>
+      {% if posts %}
+      <div class="profile-post-list">
+        {% for post in posts %}
+        <article class="profile-post">
+          <div class="profile-post-meta"><strong>{{ profile.nome }}</strong><span>{{ post.data_post.strftime('%d/%m/%Y') if post.data_post else 'Registro da arena' }}</span></div>
+          {% if post.legenda %}<p>{{ post.legenda }}</p>{% endif %}
+          {% if post.imagem %}
+            {% if post.imagem.startswith('characters/') %}<img src="{{ url_for('static', filename=post.imagem) }}" alt="Imagem relacionada à publicação de {{ profile.nome }}">{% else %}<img src="{{ url_for('media_upload', filename=post.imagem) }}" alt="Imagem publicada por {{ profile.nome }}">{% endif %}
+          {% else %}<small class="text-only-post">PUBLICAÇÃO EM TEXTO · SEM AVATAR REPETIDO</small>{% endif %}
+          {% if post.comentarios %}<div class="profile-post-comments">{% for comentario in post.comentarios[:3] %}<span><b>{{ comentario.autor.nome }}</b> {{ comentario.texto }}</span>{% endfor %}</div>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="empty-profile-posts">Ainda não há registros nesta linha do tempo.</p>{% endif %}
+    </div>
+  </div>
+  <aside class="lore-side">
+    <div class="lore-card challenge-card"><p class="eyebrow">MINI DESAFIO</p><h3>Você conhece {{ profile.nome }}?</h3><p id="challengeQuestion">Clique para testar sua memória.</p><button class="lore-button small" id="challengeButton" type="button">COMEÇAR</button><p id="challengeResult" class="challenge-result"></p></div>
+    <div class="lore-card"><p class="eyebrow">POST SUGERIDO</p><p>“{{ profile.post_ideia }}”</p><a class="lore-link" href="{{ url_for('kombat_zone') }}#nova-publicacao">Levar para a arena ↗</a></div>
+  </aside>
+</section>
 {% endblock %}
 {% block extra_js %}<script>window.kombatChallenge={{ {'nome':profile.nome,'curiosidades':profile.curiosidades}|tojson }};</script><script src="{{ url_for('static', filename='js/lore.js') }}"></script>{% endblock %}
