@@ -2,6 +2,30 @@ from flask import flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from models.database import Usuario, db
 
+CHAT_HISTORY = {
+    "geral": [
+        {"nickname": "Administração Kombat Zone", "msg": "Pessoal, o roster recebeu as eras separadas. Se encontrarem uma mistura, avisem aqui."},
+        {"nickname": "Kitana", "msg": "A ficha da Nova Era está correta. Por favor, não me coloquem no mesmo perfil da minha versão Revenant."},
+        {"nickname": "Johnny Cage", "msg": "Eu só queria confirmar se a foto nova tem créditos. A administração disse que sim, então vou posar de novo."},
+        {"nickname": "Administração Kombat Zone", "msg": "Também abrimos este canal para pedidos de correção do fandom. Sem briga fora da brincadeira."},
+    ],
+    "lore": [
+        {"nickname": "Liu Kang", "msg": "A Nova Era precisa ser lida como uma continuidade própria. Não misturem minhas versões viva, Deus do Fogo e Revenant."},
+        {"nickname": "Shang Tsung", "msg": "A administração pediu uma fonte para cada curiosidade. Que exigência inconveniente... e correta."},
+        {"nickname": "Administração Kombat Zone", "msg": "Confirmado: Bi-Han MK1 e Kuai Liang Sub-Zero MK11 agora têm fichas e imagens diferentes."},
+    ],
+    "ships": [
+        {"nickname": "Mileena", "msg": "Se a Tanya aparecer neste canal, digam que eu não estou lendo os comentários. Estou lendo, sim."},
+        {"nickname": "Tanya", "msg": "A administração pode marcar o que é cânone e o que é ship de fandom? Isso evita guerra em Outworld."},
+        {"nickname": "Administração Kombat Zone", "msg": "Pode deixar: romance confirmado, rivalidade, amizade e fanon terão etiquetas diferentes."},
+    ],
+    "desafios": [
+        {"nickname": "Raiden", "msg": "Desafio lançado: identifiquem quem é Scorpion em MK11 e quem é Scorpion em MK1."},
+        {"nickname": "Sub-Zero", "msg": "E não aceito respostas que chamem Kuai Liang e Bi-Han pelo mesmo nome sem indicar a era."},
+        {"nickname": "Administração Kombat Zone", "msg": "A resposta do desafio ficará disponível na ficha de cada personagem. Boa sorte, kombatentes."},
+    ],
+}
+
 
 def init_app(app):
     @app.before_request
@@ -48,4 +72,5 @@ def init_app(app):
         session.clear(); flash("Você deixou a arena.", "success"); return redirect(url_for("home"))
 
     @app.route("/chat")
-    def chat_page(): return render_template("chat.html", nickname=session.get("usuario_nome", "Kombatente"))
+    def chat_page():
+        return render_template("chat.html", nickname=session.get("usuario_nome", "Kombatente"), chat_history=CHAT_HISTORY)

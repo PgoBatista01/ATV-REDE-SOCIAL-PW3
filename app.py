@@ -7,7 +7,9 @@ from flask_socketio import SocketIO
 from sqlalchemy.engine import make_url
 from models.database import db, Personagem, Post, Usuario, Comentario
 from controllers import routes, chat, social, lore
-from controllers.kombat_catalog import CHECKLIST_POSTS, IDEAS_100, asset_for_item, asset_for_name, caption_for_item, section_for_number
+from controllers.kombat_catalog import (CHECKLIST_POSTS, IDEAS_100, RELATION_POST_ASSETS,
+                                        RELATION_POST_CAPTIONS, asset_for_item, asset_for_name,
+                                        caption_for_item, section_for_number)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 mysql_user = os.environ.get("MYSQL_USER", "root")
@@ -251,48 +253,29 @@ def seed_checklist_content():
                         data_post=agora - timedelta(minutes=sequence))
             db.session.add(post)
         post.personagem_id = personagem.id
-        post.imagem = f"characters/{asset_for_name(profile_name)}"
+        relation_key = (idea["character"], idea["character_index"])
+        post_asset = RELATION_POST_ASSETS.get(relation_key, asset_for_name(profile_name))
+        post.imagem = f"characters/{post_asset}"
         post.imagem_mime = "image/jpeg"
-        post.legenda = idea["caption"][:1000]
+        post.legenda = RELATION_POST_CAPTIONS.get(relation_key, idea["caption"])[:1000]
         post.curtidas_iniciais = likes_seed
     db.session.flush()
 
-    rivalidades = {
-        8: [("Mileena", "Leque bonito. Pena que não corta a minha língua."), ("Kitana", "Mileena, pelo menos eu não preciso esconder meu rosto."), ("Skarlet", "Edenia sempre transforma tudo em drama.")],
-        9: [("Kitana", "Esse filtro não esconde suas intenções, Mileena."), ("Mileena", "Fale menos, princesa. Ou quer testar minhas garras?")],
-        15: [("Shang Tsung", "Kitana, você ainda acredita que pode confiar em qualquer feiticeiro?"), ("Kitana", "A única coisa que você transforma bem é a verdade em mentira.")],
-        20: [("Shao Kahn", "Sindel, seu reino ainda precisa de uma voz de comando."), ("Sindel", "Minha voz derruba impérios antes mesmo do seu martelo tocar o chão.")],
-        52: [("Daegon", "Taven, você sempre chega atrasado para salvar o mundo."), ("Taven", "E você sempre chega cedo para destruí-lo, irmão.")],
-        69: [("Raiden", "Kronika, suas linhas do tempo não explicam suas escolhas."), ("Liu Kang", "O tempo não absolve quem tenta controlá-lo.")],
-        79: [("Kitana", "Mileena, esse trono não é desculpa para apagar nossa história."), ("Mileena", "Nossa história termina quando eu decidir, irmã.")],
-        80: [("Mileena", "General? Então tente comandar uma tropa sem seus leques."), ("Kitana", "Eu comando com estratégia. Você só sabe atacar.")],
-        81: [("General Shao", "Sindel, suas decisões colocam Outworld em risco."), ("Sindel", "E sua ambição coloca todos os reinos contra você.")],
-        82: [("Sindel", "Seu exército não é maior que a vontade de uma rainha."), ("General Shao", "Veremos isso no campo de batalha.")],
-        88: [("Havik", "Bi-Han, sua corrupção finalmente combina com seu temperamento."), ("Noob Saibot", "Kaos não é liberdade. É apenas outra prisão.")],
-        89: [("Raiden", "Shang Tsung, nenhuma linha do tempo pertence a você."), ("Shang Tsung", "Todas pertencem a quem tem poder para reescrevê-las.")],
-        94: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Kitana", "E até no Submundo você continua tentando nos separar.")],
-        104: [("Hornbuckle", "Torch, pare de dançar e cubra a ponte!"), ("Torch", "Se eles querem brigar, pelo menos terão uma boa trilha sonora.")],
-        941: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Liu Kang", "Kitana e eu não precisamos da sua aprovação.")],
-    }
-    scenes = [
-        [("Kitana", "Bonita pose. Pena que ainda precisa de um leque para parecer perigosa."), ("Mileena", "E você ainda precisa falar de mim para alguém lembrar que existe.")],
-        [("Kano", "Essa foto não paga as dívidas, Cage."), ("Johnny Cage", "Pelo menos eu apareço na foto, Kano.")],
-        [("Sonya Blade", "Treino bom. Agora tenta fazer isso sem destruir metade da academia."), ("Jax Briggs", "Sem promessas, general.")],
-        [("Raiden", "Você chama isso de plano?"), ("Liu Kang", "Chamo de plano porque você ainda não viu a parte perigosa.")],
-        [("Sindel", "A pose está boa, mas a coroa continua sendo minha."), ("Mileena", "Continue sonhando, rainha.")],
-        [("Shang Tsung", "Interessante. Eu venderia essa ideia por um preço razoável."), ("Kitana", "É por isso que ninguém confia em você.")],
-        [("Sub-Zero", "Muito barulho para pouco resultado."), ("Scorpion", "Fale isso olhando nos meus olhos, Kuai Liang.")],
-        [("Skarlet", "Pelo menos a cor combina com o meu estilo."), ("Kitana", "Você sempre encontra um jeito de transformar tudo em ameaça.")],
-        [("Havik", "Finalmente uma publicação com algum caos."), ("Raiden", "Você chama qualquer desordem de personalidade.")],
-        [("General Shao", "Isso seria mais eficiente com uma cadeia de comando."), ("Sindel", "E seria mais silencioso sem a sua opinião.")],
-        [("Kenshi", "A técnica está boa. A postura ainda pode melhorar."), ("Johnny Cage", "Obrigado pelo elogio que veio disfarçado de crítica.")],
-        [("Mileena", "Vou admitir: ficou melhor do que eu esperava."), ("Kitana", "Anote a data. Isso quase pareceu um elogio.")],
-    ]
-    all_comments = {number: list(values) for number, values in rivalidades.items()}
-    for number, pair in ((number, scenes[(number - 1) % len(scenes)]) for number in range(1, 105)):
-        all_comments.setdefault(number, pair)
-    all_comments[94] = rivalidades[94]
-    all_comments[941] = rivalidades[941]
+    rivalidades = {8: [("Mileena", "Leque bonito. Pena que não corta a minha língua."), ("Kitana", "Mileena, pelo menos eu não preciso esconder meu rosto."), ("Skarlet", "Edenia sempre transforma tudo em drama.")], 9: [("Kitana", "Esse filtro não esconde suas intenções, Mileena."), ("Mileena", "Fale menos, princesa. Ou quer testar minhas garras?")], 15: [("Shang Tsung", "Kitana, você ainda acredita que pode confiar em qualquer feiticeiro?"), ("Kitana", "A única coisa que você transforma bem é a verdade em mentira.")], 20: [("Shao Kahn", "Sindel, seu reino ainda precisa de uma voz de comando."), ("Sindel", "Minha voz derruba impérios antes mesmo do seu martelo tocar o chão.")], 35: [("Takeda Takahashi", "Feliz aniversário, pai. Mesmo sem enxergar, você sempre soube me encontrar."), ("Kenshi", "Você encontrou seu próprio caminho. Esse é o presente que eu queria receber.")], 69: [("Raiden", "Kronika, suas linhas do tempo não explicam suas escolhas."), ("Liu Kang", "O tempo não absolve quem tenta controlá-lo.")], 79: [("Kitana", "Mileena, esse trono não é desculpa para apagar nossa história."), ("Mileena", "Nossa história termina quando eu decidir, irmã.")], 80: [("Mileena", "General? Então tente comandar uma tropa sem seus leques."), ("Kitana", "Eu comando com estratégia. Você só sabe atacar.")], 81: [("General Shao", "Sindel, suas decisões colocam Outworld em risco."), ("Sindel", "E sua ambição coloca todos os reinos contra você.")], 82: [("Sindel", "Seu exército não é maior que a vontade de uma rainha."), ("General Shao", "Veremos isso no campo de batalha.")], 88: [("Havik", "Bi-Han, sua corrupção finalmente combina com seu temperamento."), ("Noob Saibot", "Kaos não é liberdade. É apenas outra prisão.")], 89: [("Raiden", "Shang Tsung, nenhuma linha do tempo pertence a você."), ("Shang Tsung", "Todas pertencem a quem tem poder para reescrevê-las.")], 94: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Kitana", "E até no Submundo você continua tentando nos separar.")], 104: [("Hornbuckle", "Torch, pare de dançar e cubra a ponte!"), ("Torch", "Se eles querem brigar, pelo menos terão uma boa trilha sonora.")], 941: [("Mileena", "Até no Submundo você insiste em ficar ao lado dela?"), ("Liu Kang", "Kitana e eu não precisamos da sua aprovação.")]}
+    comentaristas = ["Kitana", "Mileena", "Raiden", "Liu Kang", "Jade", "Kenshi", "Sonya Blade", "Johnny Cage", "Sub-Zero", "Scorpion", "Tanya", "Shang Tsung", "Sindel"]
+    aberturas = ["Vi isso entre um treino e outro", "Preciso registrar uma coisa", "A equipe da administração vai querer saber", "Não esperava concordar com você", "Isso merece uma resposta séria", "Vou guardar esta publicação", "Alguém mais percebeu o detalhe", "Comentando antes que a luta comece"]
+    reacoes = ["a legenda ficou melhor do que o esperado", "a foto entrega mais do que a pessoa pretendia", "essa escolha vai render conversa no conselho", "o timing foi perfeito para provocar o reino errado", "a pose combina com a reputação, infelizmente", "isso parece uma indireta muito bem calculada", "o detalhe no fundo merece sua própria teoria", "vou perguntar ao autor antes de tirar conclusões", "até o Johnny Cage teria uma opinião sobre isso", "essa publicação atravessou três linhas do tempo"]
+    all_comments = {}
+    for number in range(1, 105):
+        author = comentaristas[(number - 1) % len(comentaristas)]
+        text = f"{aberturas[(number - 1) % len(aberturas)]}: {reacoes[(number * 3) % len(reacoes)]}."
+        all_comments[number] = [(author, text)]
+    all_comments.update({number: list(values) for number, values in rivalidades.items()})
+
+    # Limpa apenas os comentários de seed da Kombat Zone; comentários escritos por usuários ficam intactos.
+    seeded_users = Usuario.query.filter(Usuario.email.like("%@kombatzone.local")).all()
+    for seeded_user in seeded_users:
+        Comentario.query.filter_by(usuario_id=seeded_user.id).delete(synchronize_session=False)
 
     comment_users = {}
     for comments in all_comments.values():

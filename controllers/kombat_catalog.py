@@ -1339,6 +1339,23 @@ for _item in CHECKLIST_POSTS:
         _name, _handle, _material, _caption = SOURCE_OVERRIDES[_item["num"]]
         _item.update(personagem=_name, handle=_handle, material=_material, caption=_caption, source_override=True)
 
+CROSS_POST_CAPTIONS = {
+    9: "Feliz aniversário, irmã. Encontrei uma foto sua de outra era e precisei postar. Linhas do tempo mudam, mas a família continua sendo família. 💙💜",
+    35: "Meu filho Takeda cresceu, mas ainda reconheço o garoto que treinava ao meu lado. Feliz aniversário, pai — e não tente cortar o bolo com a Sento. 🗡️💛",
+    80: "Feliz aniversário, irmã. Duas filhas de Sindel, duas histórias e uma foto que atravessou as eras. 🪭💜",
+}
+RELATION_POST_ASSETS = {
+    ("Mileena", 1): "kitana-mk-11.jpg",
+    ("Kenshi", 1): "takeda-takahashi.jpg",
+}
+RELATION_POST_CAPTIONS = {
+    ("Mileena", 1): CROSS_POST_CAPTIONS[9],
+    ("Kenshi", 1): CROSS_POST_CAPTIONS[35],
+}
+for _item in CHECKLIST_POSTS:
+    if _item["num"] in CROSS_POST_CAPTIONS:
+        _item["caption"] = CROSS_POST_CAPTIONS[_item["num"]]
+
 # Assets reais presentes em static/characters; variantes usam a arte correta disponível.
 ALIASES = [
     (("kameos",), "kameos-mk1.jpg"),
@@ -1429,10 +1446,12 @@ def asset_for_name(name: str) -> str:
 POST_ASSETS = {
     6: "liu-kang.jpg",
     8: "kitana-mk1.jpg",
+    9: "kitana-mk-11.jpg",
+    35: "takeda-takahashi.jpg",
     20: "sindel-mk11.jpg",
     70: "liu-kang-2.jpg",
     79: "mileena-kitana-mk1.jpg",
-    80: "kitana-mk1.jpg",
+    80: "mileena-kitana-mk1.jpg",
     81: "sindel.jpg",
     94: "liu-kang-zumbi.jpg",
     96: "liu-kang-zumbi.jpg",
