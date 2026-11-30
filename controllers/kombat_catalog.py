@@ -1368,7 +1368,9 @@ ALIASES = [
     (("jade",), "jade.jpg"),
     (("kenshi",), "kenshi.jpg"),
     (("kano",), "kano.jpg"),
-    (("reptile", "syzoth"), "reptile.jpg"),
+    # Syzoth/Reptile deve usar a forma humana de MK1; não usar a arte de lagarto
+    # nem os assets de Chameleon/Khameleon para o perfil ou para os posts.
+    (("reptile", "syzoth"), "reptile-mortal-kombat-1.jpg"),
     (("baraka",), "mk1-baraka.jpg"),
     (("goro",), "goro.jpg"),
     (("motaro",), "motaro.jpg"),
