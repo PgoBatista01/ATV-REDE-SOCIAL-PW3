@@ -46,7 +46,8 @@ content %}
       ENTRAR NO KOMBAT <span>→</span>
     </button>
     <p class="auth-foot">
-      Já possui identificação? <a href="{{ url_for('login') }}">Fazer login</a>
+      Já possui identificação?
+      <a href="{{ url_for('login', next=request.args.get('next')) if request.args.get('next') else url_for('login') }}">Fazer login</a>
     </p>
   </form>
 </section>

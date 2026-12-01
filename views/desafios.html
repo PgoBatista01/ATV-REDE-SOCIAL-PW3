@@ -1,21 +1,66 @@
-{% extends 'base.html' %} {% block title %}Mini desafios{% endblock %} {% block
-body_class %}lore-ui{% endblock %} {% block extra_css %}<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/lore.css') }}"
-/>{% endblock %} {% block content %}
-<section class="challenge-hub">
-  <p class="eyebrow">KOMBAT ZONE · DESAFIOS</p>
-  <h1>Quanto você sabe<br /><span>sobre os reinos?</span></h1>
-  <p>
-    Uma área de curiosidades e desafios para guardar suas descobertas de fã.
-  </p>
-  <div class="challenge-grid">
-    {% for profile in profiles %}<a
-      class="challenge-tile"
-      href="{{ url_for('personagem_perfil', slug=profile.nome|lower|replace(' ', '-')) }}"
-      ><span>{{ profile.icone }}</span><b>{{ profile.nome }}</b
-      ><small>{{ profile.artefato }}</small></a
-    >{% endfor %}
+{% extends 'base.html' %}
+
+{% block title %}Central de Lore{% endblock %}
+{% block body_class %}lore-ui{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lore.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="challenge-hub community-lore-hub">
+  <div class="community-lore-intro">
+    <div>
+      <p class="eyebrow">KOMBAT ZONE · CENTRAL DA LORE</p>
+      <h1>Arquivo vivo<br /><span>dos kombatentes.</span></h1>
+      <p>
+        Cada cartão abaixo representa um personagem que já deixou uma memória na
+        comunidade. As versões de cada era continuam separadas dentro do perfil.
+      </p>
+    </div>
+    <div class="community-lore-stat">
+      <strong>{{ characters|length }}</strong>
+      <span>personagens<br />com posts</span>
+    </div>
   </div>
+
+  {% if characters %}
+  <div class="challenge-grid community-character-grid">
+    {% for character in characters %}
+    <a
+      class="challenge-tile community-character-card"
+      href="{{ url_for('personagem_perfil', slug=character.slug) }}"
+      style="--fighter-accent: {{ character.motif.cor }}; --fighter-glow: {{ character.motif.glow }};"
+    >
+      <div class="community-character-image">
+        {% if character.imagem %}
+        <img
+          src="{{ url_for('static', filename=character.imagem) }}"
+          alt="{{ character.nome }}"
+          loading="lazy"
+        />
+        {% else %}
+        <span class="community-character-placeholder">{{ character.icone }}</span>
+        {% endif %}
+        <span class="community-character-index">{{ '%02d'|format(loop.index) }}</span>
+      </div>
+      <div class="community-character-copy">
+        <span class="community-character-realm">{{ character.reino }}</span>
+        <b>{{ character.nome }}</b>
+        <small>{{ character.titulo }}</small>
+        <span class="community-post-count">
+          {{ character.post_count }} {{ 'post' if character.post_count == 1 else 'posts' }} na arena
+          <strong>→</strong>
+        </span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-profile-posts">
+    <span>✦</span>
+    <p>A comunidade ainda não tem publicações catalogadas.</p>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}

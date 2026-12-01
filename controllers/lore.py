@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from flask import render_template, session
+
+from controllers.kombat_catalog import asset_for_name
 from models.database import Curtida, Personagem, Post, Repost
 
 
@@ -83,6 +87,83 @@ def _profile_for(personagem):
     return slug, {"nome": personagem.nome, "titulo": personagem.titulo, "reino": personagem.reino, "artefato": artifact, "icone": icon, "wiki": f"https://mortalkombat.fandom.com/wiki/{personagem.nome.replace(' ', '_')}", "curiosidades": [f"Perfil catalogado da Kombat Zone: {personagem.descricao or personagem.titulo}.", "Use a página da comunidade para comparar esta versão com outras linhas do tempo."], "eras": [("Perfil da comunidade", None, personagem.titulo)], "post_ideia": f"{personagem.nome} conta uma curiosidade sobre seu reino."}
 
 
+def _community_image(personagem, posts, used_images):
+    """Escolhe uma imagem vertical/real para o cartão da Central de Lore."""
+    static_root = Path(__file__).resolve().parent.parent / "static"
+    candidates = []
+
+    for post in posts:
+        if not post.imagem:
+            continue
+        relative = post.imagem.removeprefix("static/")
+        if (static_root / relative).is_file():
+            candidates.append(relative)
+
+    asset = asset_for_name(personagem.nome)
+    if (static_root / "characters" / asset).is_file():
+        candidates.append(f"characters/{asset}")
+
+    for candidate in candidates:
+        if candidate not in used_images:
+            used_images.add(candidate)
+            return candidate
+
+    for asset_path in sorted((static_root / "characters").glob("*")):
+        if asset_path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            continue
+        if asset_path.name == "mortalkombatlogo.png":
+            continue
+        fallback = f"characters/{asset_path.name}"
+        if fallback not in used_images:
+            used_images.add(fallback)
+            return fallback
+
+    if candidates:
+        return candidates[0]
+    return None
+
+
+def _community_characters():
+    """Retorna um cartão único por personagem com ao menos uma publicação."""
+    characters = []
+    seen = set()
+    used_images = set()
+
+    people = (
+        Personagem.query.join(Post, Post.personagem_id == Personagem.id)
+        .distinct()
+        .order_by(Personagem.nome.asc())
+        .all()
+    )
+
+    for personagem in people:
+        identity = " ".join((personagem.nome or "").casefold().split())
+        if not identity or identity in seen:
+            continue
+        seen.add(identity)
+
+        posts = (
+            Post.query.filter_by(personagem_id=personagem.id)
+            .order_by(Post.data_post.desc(), Post.id.desc())
+            .all()
+        )
+        slug, profile = _profile_for(personagem)
+        characters.append(
+            {
+                "nome": personagem.nome,
+                "titulo": personagem.titulo,
+                "reino": personagem.reino,
+                "slug": slug,
+                "imagem": _community_image(personagem, posts, used_images),
+                "icone": profile.get("icone", "✦"),
+                "post_count": len(posts),
+                "motif": motif_for_profile(slug, profile),
+            }
+        )
+
+    return characters
+
+
 def init_app(app):
     app.jinja_env.globals["profile_slug_for_name"] = profile_slug_for_name
 
@@ -114,7 +195,7 @@ def init_app(app):
 
     @app.route("/desafios")
     def desafios():
-        return render_template("desafios.html", profiles=list(CORE_PROFILES.values()))
+        return render_template("desafios.html", characters=_community_characters())
 
     @app.route("/arsenal")
     def arsenal():

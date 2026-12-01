@@ -1,7 +1,8 @@
 import os
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote_plus
-from flask import Flask
+from flask import Flask, request
+from flask.sessions import SecureCookieSessionInterface
 from werkzeug.security import generate_password_hash
 from flask_socketio import SocketIO
 from sqlalchemy.engine import make_url
@@ -32,7 +33,25 @@ if database_url:
         engine_options["connect_args"] = {"ssl": {}}
 
 app = Flask(__name__, template_folder="views")
-public_https = os.environ.get("KOMBAT_PUBLIC_HTTPS", "1") == "1"
+https_setting = os.environ.get("KOMBAT_PUBLIC_HTTPS")
+public_https = https_setting == "1" if https_setting is not None else None
+
+
+class AdaptiveSessionInterface(SecureCookieSessionInterface):
+    """Usa Secure apenas quando a requisição realmente chega por HTTPS."""
+
+    def get_cookie_secure(self, app):
+        if public_https is not None:
+            return public_https
+        return request.is_secure
+
+    def get_cookie_samesite(self, app):
+        if public_https is not None:
+            return "None" if public_https else "Lax"
+        return "None" if request.is_secure else "Lax"
+
+
+app.session_interface = AdaptiveSessionInterface()
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY", "mk-kombat-zone-chave-local"),
     SQLALCHEMY_DATABASE_URI=database_url or f"mysql+pymysql://{mysql_user}:{mysql_password}@{mysql_host}:{mysql_port}/{mysql_database}?charset=utf8mb4",
@@ -41,7 +60,7 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=3600,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="None" if public_https else "Lax",
-    SESSION_COOKIE_SECURE=public_https,
+    SESSION_COOKIE_SECURE=public_https if public_https is not None else False,
     UPLOAD_FOLDER=os.path.join(BASE_DIR, "static", "uploads"),
     MAX_CONTENT_LENGTH=16 * 1024 * 1024,
 )

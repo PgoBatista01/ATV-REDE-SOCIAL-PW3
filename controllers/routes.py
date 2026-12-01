@@ -118,7 +118,13 @@ def init_app(app):
 
             if Usuario.query.filter_by(email=email).first():
                 flash("Este e-mail já pertence a um kombatente. Faça login.", "danger")
-                return render_template("cadastro.html")
+                destino = request.args.get("next") or request.form.get("next", "")
+                login_url = (
+                    url_for("login", next=destino)
+                    if destino.startswith("/")
+                    else url_for("login")
+                )
+                return redirect(login_url, code=303)
 
             usuario = Usuario(
                 nome=nome[:100],

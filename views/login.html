@@ -41,7 +41,7 @@ content %}
     </button>
     <p class="auth-foot">
       Ainda não escolheu seu kombatente?
-      <a href="{{ url_for('cadastro') }}">Cadastrar</a>
+      <a href="{{ url_for('cadastro', next=request.args.get('next')) if request.args.get('next') else url_for('cadastro') }}">Cadastrar</a>
     </p>
   </form>
 </section>
