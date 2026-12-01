@@ -30,12 +30,12 @@ CHAT_HISTORY = {
 def init_app(app):
     @app.before_request
     def exigir_login():
-        endpoints_publicos = {"home", "login", "cadastro", "static", "health", "manus_routes", "kombat_zone", "personagem_perfil", "desafios", "arsenal"}
+        endpoints_publicos = {"home", "login", "cadastro", "static", "health", "manus_routes"}
         if request.endpoint in endpoints_publicos or request.endpoint is None:
             return None
         if "usuario_id" not in session:
-            flash("A arena está reservada a kombatentes identificados.", "warning")
-            return redirect(url_for("login", next=request.path))
+            flash("Cadastre-se antes de entrar na arena. Se já tem uma conta, entre logo depois.", "warning")
+            return redirect(url_for("cadastro", next=request.path))
         return None
 
     @app.route("/")
@@ -53,7 +53,10 @@ def init_app(app):
             if Usuario.query.filter_by(email=email).first():
                 flash("Este e-mail já pertence a um kombatente. Faça login.", "danger"); return render_template("cadastro.html")
             db.session.add(Usuario(nome=nome[:100], email=email, senha=generate_password_hash(senha, method="scrypt"))); db.session.commit()
-            flash("Cadastro concluído. Entre na Kombat Zone.", "success"); return redirect(url_for("login"), code=303)
+            flash("Cadastro concluído. Entre na Kombat Zone.", "success")
+            destino = request.args.get("next", "")
+            login_url = url_for("login", next=destino) if destino.startswith("/") else url_for("login")
+            return redirect(login_url, code=303)
         return render_template("cadastro.html")
 
     @app.route("/login", methods=["GET", "POST"])
