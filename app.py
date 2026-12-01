@@ -175,7 +175,7 @@ def seed_checklist_content():
         if not post and item["num"] == 94:
             # Migra a publicação antiga que usava o perfil combinado dos Revenants.
             post = Post.query.filter_by(curtidas_iniciais=likes_seed).filter(
-                Post.imagem.in_(("characters/revenant-liu-kang-kitana.jpg", "characters/liu-kang-zumbi.jpg"))
+                Post.imagem.in_(("characters/revenant-liu-kang-mk-foto-033-kitana.jpg", "characters/mk-foto-047-liu-kang-zumbi.jpg"))
             ).first()
         # Posts de frase não recebem automaticamente o avatar do autor.
         # Imagens só entram quando foram escolhidas explicitamente como registro
@@ -204,16 +204,16 @@ def seed_checklist_content():
     revenant_liu = personagens["Liu Kang Revenant"]
     same_caption = caption_for_item(next(item for item in CHECKLIST_POSTS if item["num"] == 94))
     posts[94].personagem_id = revenant_kitana.id
-    posts[94].imagem = "characters/liu-kang-revenant.jpg"
+    posts[94].imagem = "characters/mk-foto-046-liu-kang-revenant.jpg"
     posts[94].legenda = same_caption
     companion = Post.query.filter_by(personagem_id=revenant_liu.id, curtidas_iniciais=5094).first()
     if not companion:
-        companion = Post(personagem_id=revenant_liu.id, imagem="characters/kitana-revenant.jpg",
+        companion = Post(personagem_id=revenant_liu.id, imagem="characters/mk-foto-032-kitana-revenant.jpg",
                          imagem_mime="image/jpeg", legenda=same_caption,
                          curtidas_iniciais=5094, data_post=posts[94].data_post + timedelta(minutes=1))
         db.session.add(companion)
     else:
-        companion.imagem = "characters/kitana-revenant.jpg"
+        companion.imagem = "characters/mk-foto-032-kitana-revenant.jpg"
         companion.legenda = same_caption
     posts[941] = companion
     db.session.flush()
