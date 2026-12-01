@@ -54,7 +54,7 @@ def init_app(app):
                 flash("Este e-mail já pertence a um kombatente. Faça login.", "danger"); return render_template("cadastro.html")
             db.session.add(Usuario(nome=nome[:100], email=email, senha=generate_password_hash(senha, method="scrypt"))); db.session.commit()
             flash("Cadastro concluído. Entre na Kombat Zone.", "success")
-            destino = request.args.get("next", "")
+            destino = request.args.get("next") or request.form.get("next", "")
             login_url = url_for("login", next=destino) if destino.startswith("/") else url_for("login")
             return redirect(login_url, code=303)
         return render_template("cadastro.html")
@@ -66,8 +66,8 @@ def init_app(app):
             if not usuario or not check_password_hash(usuario.senha, senha):
                 flash("Credenciais inválidas. Tente novamente.", "danger"); return render_template("login.html")
             session.clear(); session.permanent = True; session["usuario_id"] = usuario.id; session["usuario_nome"] = usuario.nome; session["usuario_email"] = usuario.email
-            flash(f"Bem-vindo à Kombat Zone, {usuario.nome}.", "success"); destino = request.args.get("next")
-            return redirect(destino if destino and destino.startswith("/") else url_for("kombat_zone"), code=303)
+            flash(f"Bem-vindo à Kombat Zone, {usuario.nome}.", "success"); destino = request.args.get("next") or request.form.get("next", "")
+            return redirect(destino if destino.startswith("/") else url_for("kombat_zone"), code=303)
         return render_template("login.html")
 
     @app.route("/logout")
