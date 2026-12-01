@@ -1,19 +1,67 @@
-{% extends 'base.html' %}
-{% block title %}Central da Arena{% endblock %}
-{% block body_class %}lore-ui chat-ui{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/lore.css') }}">{% endblock %}
-{% block content %}
-<section class="chat-hub"><div class="chat-intro"><p class="eyebrow">CENTRAL DE CHAT · AO VIVO</p><h1>A arena também<br><span>conversa.</span></h1><p>Escolha um canal para trocar teorias, comentar as publicações e registrar suas descobertas de fã.</p></div><div class="chat-shell"><aside class="channel-list"><p class="eyebrow">CANAIS</p><button class="channel active" data-channel="geral"># <b>geral</b><small>Earthrealm</small></button><button class="channel" data-channel="lore"># <b>lore</b><small>Curiosidades e eras</small></button><button class="channel" data-channel="ships"># <b>ships</b><small>Cânone e fandom</small></button><button class="channel" data-channel="desafios"># <b>desafios</b><small>Quiz da arena</small></button><div class="chat-note">Respeite as linhas do tempo, marque spoilers e diferencie cânone de fanon.</div></aside><section class="chat-room"><header><div><strong id="channelTitle">CANAL EARTHREALM</strong><small id="channelSubtitle">Conversa geral da comunidade</small></div><span class="chat-online">● {{ nickname }}</span></header><div class="messages" id="chat" aria-live="polite"></div><div class="chat-input"><input type="text" id="msg" maxlength="500" placeholder="Digite sua mensagem..." autocomplete="off"><button class="lore-button" id="sendButton" type="button">ENVIAR ↗</button></div></section></div></section>
+{% extends 'base.html' %} {% block title %}Central da Arena{% endblock %} {%
+block body_class %}lore-ui chat-ui{% endblock %} {% block extra_css %}<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/lore.css') }}"
+/>{% endblock %} {% block content %}
+<section class="chat-hub">
+  <div class="chat-intro">
+    <p class="eyebrow">CENTRAL DE CHAT · AO VIVO</p>
+    <h1>A arena também<br /><span>conversa.</span></h1>
+    <p>
+      Escolha um canal para trocar teorias, comentar as publicações e registrar
+      suas descobertas de fã.
+    </p>
+  </div>
+  <div class="chat-shell">
+    <aside class="channel-list">
+      <p class="eyebrow">CANAIS</p>
+      <button class="channel active" data-channel="geral">
+        # <b>geral</b><small>Earthrealm</small></button
+      ><button class="channel" data-channel="lore">
+        # <b>lore</b><small>Curiosidades e eras</small></button
+      ><button class="channel" data-channel="ships">
+        # <b>ships</b><small>Cânone e fandom</small></button
+      ><button class="channel" data-channel="desafios">
+        # <b>desafios</b><small>Quiz da arena</small>
+      </button>
+      <div class="chat-note">
+        Respeite as linhas do tempo, marque spoilers e diferencie cânone de
+        fanon.
+      </div>
+    </aside>
+    <section class="chat-room">
+      <header>
+        <div>
+          <strong id="channelTitle">CANAL EARTHREALM</strong
+          ><small id="channelSubtitle">Conversa geral da comunidade</small>
+        </div>
+        <span class="chat-online">● {{ nickname }}</span>
+      </header>
+      <div class="messages" id="chat" aria-live="polite"></div>
+      <div class="chat-input">
+        <input
+          type="text"
+          id="msg"
+          maxlength="500"
+          placeholder="Digite sua mensagem..."
+          autocomplete="off"
+        /><button class="lore-button" id="sendButton" type="button">
+          ENVIAR ↗
+        </button>
+      </div>
+    </section>
+  </div>
+</section>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-const nickname={{ nickname|tojson }};const history={{ chat_history|tojson }};const socket=io();const chat=document.getElementById('chat');const input=document.getElementById('msg');let currentChannel='geral';
-const labels={geral:['CANAL EARTHREALM','Conversa geral da comunidade'],lore:['ARQUIVO DE LORE','Curiosidades, eras e fichas'],ships:['RELACIONAMENTOS','Cânone, rivalidade e fandom'],desafios:['MINI DESAFIOS','Quiz e brincadeiras da arena']};
-function escapeHtml(value){const el=document.createElement('div');el.textContent=value;return el.innerHTML}
-function addMessage(nicknameText,msg,kind=''){const row=document.createElement('div');row.className='chat-message '+kind;row.innerHTML='<b>'+escapeHtml(nicknameText)+'</b><span>'+escapeHtml(msg)+'</span>';chat.appendChild(row)}
-function renderHistory(channel){chat.innerHTML='<div class="system-message">Arquivo recuperado: mensagens anteriores deste canal.</div>';(history[channel]||[]).forEach(item=>addMessage(item.nickname,item.msg,'history-message'));chat.scrollTop=chat.scrollHeight}
-renderHistory(currentChannel);
-socket.on('connect',()=>socket.emit('join',{nickname,channel:currentChannel}));socket.on('join',data=>{if(data.channel===currentChannel)addMessage(data.nickname,'entrou em '+data.label+'.','join-message')});socket.on('showmsg',data=>{if(data.channel===currentChannel)addMessage(data.nickname,data.msg)});
-document.querySelectorAll('.channel').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.channel;if(next===currentChannel)return;socket.emit('switch_channel',{old_channel:currentChannel,channel:next});currentChannel=next;document.querySelectorAll('.channel').forEach(item=>item.classList.remove('active'));button.classList.add('active');document.getElementById('channelTitle').textContent=labels[next][0];document.getElementById('channelSubtitle').textContent=labels[next][1];renderHistory(next);input.focus()}));
-function sendMsg(){const msg=input.value.trim();if(!msg)return;socket.emit('msg',{msg,nickname,channel:currentChannel});input.value='';input.focus()}document.getElementById('sendButton').addEventListener('click',sendMsg);input.addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
+  const nickname={{ nickname|tojson }};const history={{ chat_history|tojson }};const socket=io();const chat=document.getElementById('chat');const input=document.getElementById('msg');let currentChannel='geral';
+  const labels={geral:['CANAL EARTHREALM','Conversa geral da comunidade'],lore:['ARQUIVO DE LORE','Curiosidades, eras e fichas'],ships:['RELACIONAMENTOS','Cânone, rivalidade e fandom'],desafios:['MINI DESAFIOS','Quiz e brincadeiras da arena']};
+  function escapeHtml(value){const el=document.createElement('div');el.textContent=value;return el.innerHTML}
+  function addMessage(nicknameText,msg,kind=''){const row=document.createElement('div');row.className='chat-message '+kind;row.innerHTML='<b>'+escapeHtml(nicknameText)+'</b><span>'+escapeHtml(msg)+'</span>';chat.appendChild(row)}
+  function renderHistory(channel){chat.innerHTML='<div class="system-message">Arquivo recuperado: mensagens anteriores deste canal.</div>';(history[channel]||[]).forEach(item=>addMessage(item.nickname,item.msg,'history-message'));chat.scrollTop=chat.scrollHeight}
+  renderHistory(currentChannel);
+  socket.on('connect',()=>socket.emit('join',{nickname,channel:currentChannel}));socket.on('join',data=>{if(data.channel===currentChannel)addMessage(data.nickname,'entrou em '+data.label+'.','join-message')});socket.on('showmsg',data=>{if(data.channel===currentChannel)addMessage(data.nickname,data.msg)});
+  document.querySelectorAll('.channel').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.channel;if(next===currentChannel)return;socket.emit('switch_channel',{old_channel:currentChannel,channel:next});currentChannel=next;document.querySelectorAll('.channel').forEach(item=>item.classList.remove('active'));button.classList.add('active');document.getElementById('channelTitle').textContent=labels[next][0];document.getElementById('channelSubtitle').textContent=labels[next][1];renderHistory(next);input.focus()}));
+  function sendMsg(){const msg=input.value.trim();if(!msg)return;socket.emit('msg',{msg,nickname,channel:currentChannel});input.value='';input.focus()}document.getElementById('sendButton').addEventListener('click',sendMsg);input.addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
 </script>
 {% endblock %}
