@@ -11,14 +11,14 @@
 <body class="{% block body_class %}{% endblock %}">
   <div class="grain"></div>
   <header class="topbar site-topbar">
-    <a class="brand site-brand" href="{{ url_for('home') }}"><img class="site-brand-logo" src="{{ url_for('static', filename='images/mortalkombatlogo.png') }}" alt="Logo Mortal Kombat"><span>KOMBAT<span class="accent">ZONE</span><small>THE REALM OF FIGHTERS</small></span></a>
+    <a class="brand site-brand" href="{{ url_for('home') }}"><img class="site-brand-logo" src="{{ url_for('static', filename='characters/mortalkombatlogo.png') }}" alt="Logo Mortal Kombat"><span>KOMBAT<span class="accent">ZONE</span><small>THE REALM OF FIGHTERS</small></span></a>
     <button class="mobile-menu" id="menuBtn" aria-label="Abrir menu">☰</button>
     <nav class="nav-links site-nav" id="siteNav"><a href="{{ url_for('home') }}#inicio">Início</a><a href="{{ url_for('kombat_zone') }}#personagens">Personagens</a><a href="{{ url_for('kombat_zone') }}#feed">Comunidade</a><a href="{{ url_for('home') }}#sobre">Sobre</a><a href="{{ url_for('desafios') }}">Lore</a><a href="{{ url_for('arsenal') }}">Arsenal</a>{% if session.get('usuario_id') %}<a href="{{ url_for('chat_page') }}">Chat</a><a class="nav-logout" href="{{ url_for('logout') }}">Sair</a>{% endif %}</nav>
     <div class="top-actions"><button class="outline" id="themeBtn" type="button">◐ Tema</button><a class="primary top-publish" href="{{ url_for('kombat_zone') }}#nova-publicacao">＋ Publicar</a></div>
   </header>
   <div class="flash-stack">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
   <main>{% block content %}{% endblock %}</main>
-  <footer class="site-footer"><a class="brand smallbrand" href="{{ url_for('home') }}"><img class="site-brand-logo" src="{{ url_for('static', filename='images/mortalkombatlogo.png') }}" alt="Logo Mortal Kombat"><span>KOMBAT<span class="accent">ZONE</span><small>THE REALM OF FIGHTERS</small></span></a><span>© 2026 · Projeto de fã não oficial</span><a href="{{ url_for('home') }}#inicio">Voltar ao topo ↑</a></footer>
+  <footer class="site-footer"><a class="brand smallbrand" href="{{ url_for('home') }}"><img class="site-brand-logo" src="{{ url_for('static', filename='characters/mortalkombatlogo.png') }}" alt="Logo Mortal Kombat"><span>KOMBAT<span class="accent">ZONE</span><small>THE REALM OF FIGHTERS</small></span></a><span>© 2026 · Projeto de fã não oficial</span><a href="{{ url_for('home') }}#inicio">Voltar ao topo ↑</a></footer>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
