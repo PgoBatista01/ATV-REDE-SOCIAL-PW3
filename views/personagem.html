@@ -73,7 +73,9 @@
             <div class="profile-post-meta"><div class="post-author-token">{{ profile.nome[:1] }}</div><div class="post-author-copy"><strong>{{ profile.nome }}</strong><span>registro da arena · {{ post.data_post.strftime('%d/%m/%Y') if post.data_post else 'data não informada' }}</span></div><span class="post-menu">•••</span></div>
             {% if post.legenda %}<p class="post-caption">{{ post.legenda }}</p>{% endif %}
             {% if post.imagem %}{% if post.imagem.startswith('characters/') %}<img src="{{ url_for('static', filename=post.imagem) }}" alt="Imagem relacionada à publicação de {{ profile.nome }}">{% else %}<img src="{{ url_for('media_upload', filename=post.imagem) }}" alt="Imagem publicada por {{ profile.nome }}">{% endif %}{% else %}<div class="text-only-post"><span>“</span><p>PUBLICAÇÃO EM TEXTO<br><small>SEM AVATAR REPETIDO</small></p><span>”</span></div>{% endif %}
-            {% if post.comentarios %}<div class="profile-post-comments">{% for comentario in post.comentarios[:3] %}<span><b>{{ comentario.autor.nome }}</b> {{ comentario.texto }}</span>{% endfor %}</div>{% endif %}
+            <div class="profile-post-actions" data-post-id="{{ post.id }}"><form class="like-form" method="post" action="{{ url_for('curtir', post_id=post.id) }}"><button type="submit" class="profile-social-button like-button {{ 'liked' if post.id in curtidas else '' }}"><span class="action-symbol">♥</span><b>{{ post.total_curtidas }}</b><span>{{ 'CURTIDO' if post.id in curtidas else 'CURTIR' }}</span></button></form><button class="profile-social-button comment-jump" type="button"><span class="action-symbol">◌</span><b>{{ post.comentarios|length }}</b><span>COMENTAR</span></button><button class="profile-social-button repost-button {{ 'liked' if post.id in reposts else '' }}" type="button" data-post-id="{{ post.id }}"><span class="action-symbol">↻</span><b>{{ post.total_reposts }}</b><span>{{ 'REPOSTADO' if post.id in reposts else 'REPOSTAR' }}</span></button><button class="profile-social-button profile-share-button" type="button"><span class="action-symbol">↗</span><span>COMPARTILHAR</span></button></div>
+            {% if post.comentarios %}<div class="profile-post-comments" data-comment-list>{% for comentario in post.comentarios[:5] %}<span><b>{{ comentario.autor.nome }}</b> {{ comentario.texto }}</span>{% endfor %}</div>{% endif %}
+            <form class="profile-comment-form" method="post" action="{{ url_for('comentar', post_id=post.id) }}"><input name="comentario" maxlength="500" required placeholder="Responda como um kombatente..."><button type="submit">ENVIAR</button></form>
           </article>
           {% endfor %}
         </div>
@@ -95,4 +97,4 @@
   </section>
 </div>
 {% endblock %}
-{% block extra_js %}<script>window.kombatChallenge={{ {'nome':profile.nome,'curiosidades':profile.curiosidades}|tojson }};</script><script src="{{ url_for('static', filename='js/lore.js') }}"></script>{% endblock %}
+{% block extra_js %}<script>window.kombatChallenge={{ {'nome':profile.nome,'curiosidades':profile.curiosidades}|tojson }};</script><script src="{{ url_for('static', filename='js/kombatzone-new.js') }}"></script><script src="{{ url_for('static', filename='js/lore.js') }}"></script>{% endblock %}

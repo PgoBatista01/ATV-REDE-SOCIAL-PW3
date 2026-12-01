@@ -2,7 +2,7 @@ import os
 import uuid
 from flask import Response, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
-from models.database import Comentario, Curtida, Personagem, Post, Repost, db
+from models.database import Comentario, Curtida, Personagem, Post, Repost, Usuario, db
 from controllers.kombat_catalog import asset_for_name, has_profile_asset
 
 ALLOWED = {"png", "jpg", "jpeg", "gif"}
@@ -98,11 +98,21 @@ def init_app(app):
 
     @app.route("/comentar/<int:post_id>", methods=["POST"])
     def comentar(post_id):
-        db.get_or_404(Post, post_id)
+        post = db.get_or_404(Post, post_id)
+        uid = session.get("usuario_id")
+        if not uid:
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return jsonify(error="Faça login para comentar.", login=url_for("login", next=request.path)), 401
+            return redirect(url_for("login", next=request.path), code=303)
         texto = request.form.get("comentario", "").strip()[:500]
         if texto:
-            db.session.add(Comentario(texto=texto, usuario_id=session["usuario_id"], post_id=post_id))
+            comentario = Comentario(texto=texto, usuario_id=uid, post_id=post_id)
+            db.session.add(comentario)
             db.session.commit()
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                autor = db.session.get(Usuario, uid)
+                return jsonify(author=autor.nome if autor else "Kombatente", text=texto,
+                total=Comentario.query.filter_by(post_id=post.id).count())
         return redirect(url_for("kombat_zone"), code=303)
 
     @app.route("/apagar-publicacao/<int:post_id>", methods=["POST"])

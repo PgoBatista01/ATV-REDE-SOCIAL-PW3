@@ -1,5 +1,5 @@
-from flask import render_template
-from models.database import Personagem, Post
+from flask import render_template, session
+from models.database import Curtida, Personagem, Post, Repost
 
 
 CORE_PROFILES = {
@@ -105,8 +105,12 @@ def init_app(app):
             posts = (Post.query.filter_by(personagem_id=personagem.id)
                      .order_by(Post.data_post.desc(), Post.id.desc())
                      .limit(18).all())
+        uid = session.get("usuario_id")
+        curtidas = {item.post_id for item in Curtida.query.filter_by(usuario_id=uid).all()} if uid else set()
+        reposts = {item.post_id for item in Repost.query.filter_by(usuario_id=uid).all()} if uid else set()
         return render_template("personagem.html", profile=profile, personagem=personagem,
-                               slug=slug, motif=motif_for_profile(slug, profile), posts=posts)
+                               slug=slug, motif=motif_for_profile(slug, profile), posts=posts,
+                               curtidas=curtidas, reposts=reposts)
 
     @app.route("/desafios")
     def desafios():
