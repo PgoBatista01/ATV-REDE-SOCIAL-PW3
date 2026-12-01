@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timezone, timedelta
+from ipaddress import ip_address
 from urllib.parse import quote_plus
 from flask import Flask, request
 from flask.sessions import SecureCookieSessionInterface
@@ -40,12 +41,26 @@ public_https = https_setting == "1" if https_setting is not None else None
 class AdaptiveSessionInterface(SecureCookieSessionInterface):
     """Usa Secure apenas quando a requisição realmente chega por HTTPS."""
 
+    @staticmethod
+    def _is_local_request():
+        host = request.host.split(":", 1)[0].casefold()
+        if host in {"localhost", "localhost.localdomain", "127.0.0.1", "::1"}:
+            return True
+        try:
+            return ip_address(host).is_private
+        except ValueError:
+            return False
+
     def get_cookie_secure(self, app):
+        if self._is_local_request():
+            return False
         if public_https is not None:
             return public_https
         return request.is_secure
 
     def get_cookie_samesite(self, app):
+        if self._is_local_request():
+            return "Lax"
         if public_https is not None:
             return "None" if public_https else "Lax"
         return "None" if request.is_secure else "Lax"
