@@ -175,7 +175,7 @@ def seed_checklist_content():
         if not post and item["num"] == 94:
             # Migra a publicação antiga que usava o perfil combinado dos Revenants.
             post = Post.query.filter_by(curtidas_iniciais=likes_seed).filter(
-                Post.imagem.in_(("characters/revenant-liu-kang-mk-foto-033-kitana.jpg", "characters/mk-foto-047-liu-kang-zumbi.jpg"))
+                Post.imagem.in_(("characters/mk-foto-098-revenant-liu-kang-kitana.jpg", "characters/mk-foto-047-liu-kang-zumbi.jpg"))
             ).first()
         # Posts de frase não recebem automaticamente o avatar do autor.
         # Imagens só entram quando foram escolhidas explicitamente como registro
@@ -300,11 +300,91 @@ def seed_checklist_content():
             if not Comentario.query.filter_by(post_id=post.id, texto=texto).first():
                 db.session.add(Comentario(texto=texto, usuario_id=comment_users[author].id, post_id=post.id))
     db.session.commit()
+
+
+def seed_profile_social_extras():
+    """Adiciona memórias autorais e comentários variados aos perfis principais."""
+    extras = {
+        "Scorpion": [
+            ("characters/mk-foto-038-kuai-liang-sub-zero-mk11.jpg", "Encontrei uma velha rivalidade no arquivo. Algumas batalhas mudam de rosto, mas nunca de temperatura. 🔥❄️", [("Sub-Zero", "Você ainda fala como se o fogo fosse responder por você."), ("Scorpion", "O gelo pode apagar uma chama, mas não apaga uma promessa."), ("Kenshi", "Essa rivalidade merece um capítulo próprio na central de lore.")]),
+            (None, "O Shirai Ryu não é só vingança. É a escolha diária de proteger quem não pode lutar sozinho.", [("Hanzo Hasashi", "Essa parte da história quase nunca aparece nas arenas."), ("Kitana", "Honra é uma coisa que todos os reinos reconhecem."), ("Jade", "A chama certa também serve para iluminar o caminho.")]),
+        ],
+        "Sub-Zero": [
+            ("characters/mk-foto-056-mk1-scorpion.jpg", "O novo Scorpion usa um fogo diferente. Ainda assim, reconheço a disciplina de quem treina antes do amanhecer.", [("Scorpion", "Não confunda silêncio com fraqueza, irmão."), ("Raiden", "Dois caminhos, uma família e muitos reinos observando."), ("Kitana", "Essa foto diz mais do que uma batalha inteira.")]),
+            (None, "A melhor defesa começa antes do ataque. O gelo apenas torna a decisão visível.", [("Kuai Liang", "É por isso que o Lin Kuei respeita seu nome."), ("Kenshi", "Paciência também é uma forma de espada."), ("Johnny Cage", "Frase fria. Gostei, mas vou fingir que não.")]),
+        ],
+        "Liu Kang": [
+            ("characters/mk-foto-031-kitana-mk1.jpg", "Nem todo fogo precisa destruir. Alguns fogos existem para manter uma promessa acesa. 🐉💙", [("Kitana", "Eu reconheceria essa chama em qualquer era."), ("Mileena", "Só não queime meu palácio dessa vez."), ("Raiden", "O equilíbrio agradece quando o fogo escolhe criar.")]),
+            (None, "Reescrever o tempo não significa apagar as pessoas. Significa dar a elas uma chance de escolher diferente.", [("Sindel", "Uma responsabilidade maior que qualquer coroa."), ("Shang Tsung", "Ou uma oportunidade perfeita para alguém interferir."), ("Liu Kang", "Nem toda história precisa ser controlada por você.")]),
+        ],
+        "Kitana": [
+            ("characters/mk-foto-051-mileena.jpg", "Minha irmã pode desafiar meu trono, minha paciência e até meus leques. Ainda assim, continua sendo família. 💙", [("Mileena", "Não transforme carinho em fraqueza, princesa."), ("Tanya", "Algumas famílias lutam juntas antes de aprender a conversar."), ("Jade", "Edenia tem sorte de ter duas guerreiras assim.")]),
+            (None, "Um leque não é apenas uma arma. É memória, dança e a assinatura de quem aprendeu a sobreviver com elegância.", [("Sindel", "Você sempre entendeu o peso de representar um reino."), ("Mileena", "Elegância? Vou deixar essa discussão para outra arena."), ("Johnny Cage", "Finalmente alguém explicando o acessório mais perigoso do elenco.")]),
+        ],
+        "Mileena": [
+            ("characters/mk-foto-114-tanya-mk1.jpg", "Tanya diz que veio proteger a imperatriz. Eu digo que ela veio conferir se eu estava usando a coroa direito. 💜", [("Tanya", "Alguém precisa impedir que você declare guerra no café da manhã."), ("Kitana", "Vocês duas conseguem transformar qualquer conversa em duelo."), ("Sindel", "A família real está observando.")]),
+            ("characters/mk-foto-031-kitana-mk1.jpg", "Kitana, feliz aniversário. Não conte a ninguém que eu guardei a melhor fatia do bolo para você.", [("Kitana", "Eu sabia que havia um coração escondido nessa provocação."), ("Tanya", "Eu vi quem preparou o bolo. Foi um momento histórico."), ("Mileena", "Apaguem esse comentário antes que eu me arrependa.")]),
+        ],
+        "Tanya": [
+            ("characters/mk-foto-051-mileena.jpg", "A proteção de uma imperatriz não termina quando a batalha acaba. Às vezes começa exatamente ali.", [("Mileena", "Você fala como guarda e olha como algo muito mais perigoso."), ("Kitana", "A lealdade de Tanya nunca foi uma dúvida para mim."), ("Sindel", "Umgadi, atenta.")]),
+            (None, "Meu voto é proteger a família real. Minha opinião sobre as decisões dela é um assunto completamente diferente.", [("Mileena", "Você pode repetir isso olhando para mim?"), ("Tanya", "Posso repetir durante o treino."), ("Jade", "Essa conversa definitivamente vai virar duelo.")]),
+        ],
+        "Sindel": [
+            ("characters/mk-foto-051-mileena.jpg", "Minhas filhas herdaram mais do que uma coroa. Herdaram a responsabilidade de decidir quem serão.", [("Kitana", "Ainda estou aprendendo a honrar esse legado."), ("Mileena", "Eu não pedi uma coroa. Eu conquistei uma."), ("Tanya", "E Outworld está ouvindo cada palavra.")]),
+            (None, "Minha voz não é apenas um ataque. É o aviso de uma mãe, a ordem de uma imperatriz e a memória de uma rainha.", [("Shao Kahn", "Uma voz só tem poder quando existe alguém disposto a obedecer."), ("Sindel", "Então escute com atenção."), ("Kitana", "Essa discussão não vai terminar bem para ele.")]),
+        ],
+        "Shang Tsung": [
+            ("characters/mk-foto-019-imperatriz-mileena.jpg", "As origens de Mileena são uma história complexa. Felizmente, eu tenho várias versões dela.", [("Mileena", "Escolha as próximas palavras com muito cuidado."), ("Kitana", "Não confunda conhecimento com autorização para mentir."), ("Raiden", "A verdade não precisa de tantas versões.")]),
+            (None, "Uma alma, uma transformação, uma oportunidade. O problema é que todos insistem em chamar isso de manipulação.", [("Liu Kang", "Porque é exatamente isso que você faz."), ("Kenshi", "Algumas intenções são fáceis de sentir, mesmo sem enxergar."), ("Shang Tsung", "Vocês estão ficando previsíveis.")]),
+        ],
+        "Raiden": [(None, "O trovão é um lembrete: poder sem equilíbrio sempre encontra um preço.", [("Liu Kang", "E equilíbrio sem coragem também falha."), ("Kitana", "Earthrealm está ouvindo."), ("Johnny Cage", "Posso colocar isso no meu próximo pôster?")]), (None, "Entre uma batalha e outra, ainda existe tempo para proteger os pequenos detalhes dos reinos.", [("Kung Lao", "É nisso que os campeões são medidos."), ("Jade", "Uma mensagem importante."), ("Raiden", "O trabalho continua.")])],
+        "Johnny Cage": [("characters/mk-foto-024-johnny-cage-ninja-mime-mk11.jpg", "Encontrei meu dublê ninja. Ele não fala muito, mas tem presença de palco.", [("Sonya Blade", "Johnny, você não precisa de outro personagem para chamar atenção."), ("Kenshi", "A performance foi tecnicamente precisa."), ("Johnny Cage", "Finalmente, uma crítica profissional.")]), (None, "Salvar o mundo e manter o cabelo no lugar: duas missões, uma lenda.", [("Cassie Cage", "Pai, por favor, não transforme isso em slogan."), ("Sonya Blade", "O cabelo sobreviveu. A missão também."), ("Johnny Cage", "Vitória dupla.")])],
+        "Jade": [("characters/mk-foto-031-kitana-mk1.jpg", "Edenia é uma casa, não apenas um reino. Eu protegeria cada caminho até ela.", [("Kitana", "Por isso confio em você."), ("Sindel", "Uma lealdade digna da guarda real."), ("Mileena", "Não se acostumem com tantos elogios.")]), (None, "Toda sombra fica mais forte quando sabe exatamente o que está protegendo.", [("Kotal Kahn", "Uma filosofia digna de uma guerreira."), ("Kitana", "Jade sempre encontra a frase certa."), ("Jade", "E a arma certa também.")])],
+        "Kung Lao": [("characters/mk-foto-041-kung-lao-mk1.jpg", "Meu chapéu voltou inteiro do treino. Considero isso uma vitória oficial.", [("Liu Kang", "A precisão continua impecável."), ("Johnny Cage", "Esse acessório tem mais presença que metade do elenco."), ("Raiden", "A disciplina Shaolin aparece em cada movimento.")]), (None, "Velocidade não é pressa. É saber exatamente quando agir.", [("Kenshi", "Uma lição que muitos guerreiros esquecem."), ("Sub-Zero", "Concordo."), ("Kung Lao", "Vou fingir que isso foi um elogio.")])],
+        "Sonya Blade": [("characters/mk-foto-025-johnny-cage.jpg", "Relatório pessoal: Johnny fala demais, mas aparece quando a equipe precisa.", [("Johnny Cage", "Finalmente um relatório com a verdade completa."), ("Cassie Cage", "Eu não vou comentar essa parte."), ("Jax Briggs", "Registrado.")]), (None, "As Forças Especiais não precisam de palco. Precisam de foco, preparo e gente confiável.", [("Jade", "Uma estratégia clara muda o rumo de qualquer reino."), ("Raiden", "Earthrealm agradece."), ("Sonya Blade", "Missão continua.")])],
+        "Kenshi": [("characters/mk-foto-113-takeda-takahashi.jpg", "Takeda, feliz aniversário. Você sempre foi melhor em encontrar problemas do que eu em encontrá-los.", [("Takeda Takahashi", "Feliz aniversário, pai. Eu aprendi com o melhor."), ("Johnny Cage", "Essa família precisa de um reality show."), ("Kenshi", "Nem pense nisso.")]), (None, "Sento não aponta apenas para o inimigo. Às vezes mostra o caminho de volta.", [("Takeda Takahashi", "É por isso que confio em você."), ("Kitana", "Uma imagem poderosa mesmo sem fotografia."), ("Kenshi", "Algumas coisas são vistas de outras formas.")])],
+    }
+    agora = datetime.now(timezone.utc)
+    seed_users = {}
+
+    def comment_user(name):
+        if name in seed_users:
+            return seed_users[name]
+        email = name.casefold().replace(" ", "-").replace("'", "") + "@kombatzone.local"
+        user = Usuario.query.filter_by(email=email).first()
+        if not user:
+            user = Usuario(nome=name, email=email, senha=generate_password_hash("kombat-comment-only"))
+            db.session.add(user)
+            db.session.flush()
+        seed_users[name] = user
+        return user
+
+    offset = 0
+    for character_name, memories in extras.items():
+        personagem = Personagem.query.filter_by(nome=character_name).first()
+        if not personagem:
+            continue
+        for imagem, legenda, comments in memories:
+            post = Post.query.filter_by(personagem_id=personagem.id, legenda=legenda).first()
+            if not post:
+                post = Post(personagem_id=personagem.id, imagem=imagem, imagem_mime="image/jpeg" if imagem else None,
+                            legenda=legenda, curtidas_iniciais=240 + offset * 17,
+                            data_post=agora - timedelta(minutes=offset * 3))
+                db.session.add(post)
+                db.session.flush()
+            for author, text in comments:
+                if not Comentario.query.filter_by(post_id=post.id, texto=text).first():
+                    db.session.add(Comentario(texto=text, usuario_id=comment_user(author).id, post_id=post.id))
+            offset += 1
+    db.session.commit()
+
+
 with app.app_context():
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     db.create_all()
     seed_kombat_zone()
     seed_checklist_content()
+    seed_profile_social_extras()
 
 @app.get("/_app/health")
 def health():

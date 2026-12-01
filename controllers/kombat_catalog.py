@@ -1359,15 +1359,15 @@ for _item in CHECKLIST_POSTS:
 # Assets reais presentes em static/characters; variantes usam a arte correta disponível.
 ALIASES = [
     (("kameos",), "mk-foto-026-kameos-mk1.jpg"),
-    (("cyber sub-zero",), "mk-foto-070-mortal-kombat-cyber-mk-foto-112-sub-zero.jpg"),
+    (("cyber sub-zero",), "mk-foto-070-mortal-kombat-cyber-sub-zero.jpg"),
     (("revenant kitana",), "mk-foto-032-kitana-revenant.jpg"),
-    (("revenant liu kang",), "revenant-liu-kang-mk-foto-033-kitana.jpg"),
+    (("revenant liu kang",), "mk-foto-098-revenant-liu-kang-kitana.jpg"),
     (("liu kang revenant",), "mk-foto-046-liu-kang-revenant.jpg"),
     (("kitana revenant",), "mk-foto-032-kitana-revenant.jpg"),
     (("zumbi liu kang",), "mk-foto-047-liu-kang-zumbi.jpg"),
     (("dark raiden",), "mk-foto-006-d-a-r-k-r-a-i-d-e-n.jpg"),
     (("deus do fogo liu kang",), "mk-foto-045-liu-kang-2.jpg"),
-    (("imperatriz mileena",), "mk-foto-019-imperatriz-mk-foto-051-mileena.jpg"),
+    (("imperatriz mileena",), "mk-foto-019-imperatriz-mileena.jpg"),
     (("kitana nova era", "princesa kitana mk1"), "mk-foto-031-kitana-mk1.jpg"),
     (("rainha sindel nova era",), "mk-foto-107-sindel.jpg"),
     (("kung lao",), "mk-foto-043-kung-lao.jpg"),
@@ -1377,9 +1377,9 @@ ALIASES = [
     (("kuai liang sub-zero", "sub-zero / kuai liang"), "mk-foto-038-kuai-liang-sub-zero-mk11.jpg"),
     (("bi-han sub-zero", "sub-zero / bi-han"), "mk-foto-111-sub-zero-bi-han.jpg"),
     (("sub-zero",), "mk-foto-038-kuai-liang-sub-zero-mk11.jpg"),
-    (("kuai liang scorpion", "scorpion / kuai liang"), "mk-foto-056-mk1-mk-foto-099-scorpion.jpg"),
+    (("kuai liang scorpion", "scorpion / kuai liang"), "mk-foto-056-mk1-scorpion.jpg"),
     (("scorpion",), "mk-foto-099-scorpion.jpg"),
-    (("janet cage",), "mk-foto-022-janet-cage-mk-foto-061-mortal-kombat-1.jpg"),
+    (("janet cage",), "mk-foto-022-janet-cage-mortal-kombat-1.jpg"),
     (("ninja mime",), "mk-foto-024-johnny-cage-ninja-mime-mk11.jpg"),
     (("johnny cage",), "mk-foto-025-johnny-cage.jpg"),
     (("sonya",), "mk-foto-109-sonya-blade.jpg"),
@@ -1393,7 +1393,7 @@ ALIASES = [
     (("kano",), "mk-foto-027-kano.jpg"),
     # Syzoth/Reptile deve usar a forma humana de MK1; não usar a arte de lagarto
     # nem os assets de Chameleon/Khameleon para o perfil ou para os posts.
-    (("reptile", "syzoth"), "reptile-mk-foto-061-mortal-kombat-1.jpg"),
+    (("reptile", "syzoth"), "mk-foto-096-reptile-mortal-kombat-1.jpg"),
     (("baraka",), "mk-foto-054-mk1-baraka.jpg"),
     (("goro",), "mk-foto-015-goro.jpg"),
     (("motaro",), "mk-foto-072-motaro.jpg"),
@@ -1448,16 +1448,16 @@ def asset_for_name(name: str) -> str:
 
 POST_ASSETS = {
     6: "mk-foto-031-kitana-mk1.jpg",
-    8: "mileena-mk-foto-031-kitana-mk1.jpg",
+    8: "mk-foto-050-mileena-kitana-mk1.jpg",
     9: "mk-foto-030-kitana-mk-11.jpg",
     35: "mk-foto-113-takeda-takahashi.jpg",
-    20: "mileena-mk-foto-031-kitana-mk1.jpg",
+    20: "mk-foto-050-mileena-kitana-mk1.jpg",
     70: "mk-foto-031-kitana-mk1.jpg",
-    79: "mk-foto-019-imperatriz-mk-foto-051-mileena.jpg",
-    80: "mileena-mk-foto-031-kitana-mk1.jpg",
-    81: "mileena-mk-foto-031-kitana-mk1.jpg",
+    79: "mk-foto-019-imperatriz-mileena.jpg",
+    80: "mk-foto-050-mileena-kitana-mk1.jpg",
+    81: "mk-foto-050-mileena-kitana-mk1.jpg",
     94: "mk-foto-046-liu-kang-revenant.jpg",
-    96: "revenant-liu-kang-mk-foto-033-kitana.jpg",
+    96: "mk-foto-098-revenant-liu-kang-kitana.jpg",
 }
 
 SPECIAL_CAPTIONS = {
