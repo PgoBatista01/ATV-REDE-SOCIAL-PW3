@@ -1,70 +1,47 @@
-SENHA E USUARIO PARA ADMINISTRAR O SITE
-========================================
+SENHA E USUÁRIO PARA ADMINISTRAR O SITE
 
-Site publicado e funcionando:
+Oi! Deixei aqui as informações principais para conseguir entrar na minha rede social de Mortal Kombat e testar o projeto sem precisar procurar os dados em outro lugar.
+
+Link do site:
 https://kombatzone-o6pcffzt.manus.space
 
-USUARIO
--------
-E-mail: admin@admin
+Para entrar, use:
 
-SENHA
------
-12345678
+Usuário/e-mail: admin@admin
+Senha: 12345678
 
-COMO ENTRAR
-------------
-1. Abra o link do site.
-2. Clique em "Entrar" ou acesse diretamente a tela de login.
-3. Informe o e-mail admin@admin.
-4. Informe a senha 12345678.
-5. Clique em "Continuar".
-6. Depois do login, o site redireciona para o feed da Kombat Zone.
+Depois de abrir o site, é só clicar em Entrar, colocar esses dados e continuar. Quando o login der certo, a página leva para o feed da Kombat Zone.
 
-COMO A REDE SOCIAL FUNCIONA
-----------------------------
-- A página inicial apresenta a proposta da Kombat Zone e a logo de Mortal Kombat 1.
-- Visitantes precisam criar uma conta ou fazer login antes de acessar o feed.
-- O feed reúne publicações dos personagens e dos usuários da comunidade.
-- Usuários logados podem criar publicações com texto e imagem.
-- É possível curtir e descurtir publicações.
-- É possível repostar, comentar e compartilhar publicações.
-- O autor de uma publicação pode excluí-la.
-- A Central de Lore reúne os personagens que possuem publicações, com uma imagem única para cada cartão.
-- Cada perfil de personagem apresenta curiosidades, eras, publicações antigas e comentários relacionados à lore.
-- A página Arsenal reúne informações de golpes e elementos do universo Mortal Kombat.
-- A Central de Desafios/Lore e o Chat da Arena ficam disponíveis depois do login.
-- O tema visual pode ser alternado quando o controle de tema estiver disponível no cabeçalho.
+O que dá para fazer no site
 
-COMO RODAR NO PC
-----------------
-1. Instale Python 3.11 ou superior.
-2. Abra um terminal dentro da pasta do projeto.
-3. Instale as dependências:
+A Kombat Zone funciona como uma rede social inspirada em Mortal Kombat. Na página inicial tem a apresentação do projeto e a logo do Mortal Kombat 1. Para ver o feed, primeiro é preciso criar uma conta ou fazer login.
+
+No feed dá para ver as publicações dos personagens e também criar uma publicação própria com texto ou imagem. Também é possível curtir, retirar a curtida, repostar, comentar e compartilhar. Se a publicação for sua, você também consegue excluí-la.
+
+Na Central de Lore ficam os personagens que têm publicações. Cada personagem aparece com uma imagem própria e, ao abrir o perfil, dá para ver as curiosidades, as diferentes eras, as publicações antigas e os comentários relacionados à história dele.
+
+O site também tem a área Arsenal, com informações relacionadas ao universo de Mortal Kombat, a Central de Desafios e o Chat da Arena. Essas áreas ficam disponíveis depois que a pessoa entra na conta.
+
+Se quiser rodar o projeto no computador
+
+1. Instale o Python 3.11 ou uma versão mais nova.
+2. Abra o terminal dentro da pasta do projeto.
+3. Instale as dependências com:
+
    pip install -r requirements.txt
-4. Inicie o site:
+
+4. Rode o programa com:
+
    python app.py
-5. Abra no navegador:
+
+5. Depois abra no navegador:
+
    http://127.0.0.1:3000
 
-Se existir um arquivo .env local antigo com KOMBAT_PUBLIC_HTTPS=1, remova essa
-linha ou altere para KOMBAT_PUBLIC_HTTPS=0 ao rodar somente em HTTP local.
-O código atual também reconhece automaticamente localhost, 127.0.0.1 e IPs
-privados para manter a sessão funcionando no PC.
+Se já existir um arquivo .env no computador e ele tiver KOMBAT_PUBLIC_HTTPS=1, altere para 0 quando estiver usando apenas o endereço local em HTTP. O código já reconhece localhost, 127.0.0.1 e IPs privados para manter o login funcionando no PC.
 
-BANCO DE DADOS
---------------
-- No site publicado, o Webdev fornece DATABASE_URL automaticamente.
-- Para usar MySQL local, configure DATABASE_URL ou as variáveis MYSQL_HOST,
-  MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD e MYSQL_DATABASE.
-- O arquivo .env.example contém um modelo de configuração.
+Sobre o banco de dados
 
-OBSERVAÇÃO DE SEGURANÇA
------------------------
-Este arquivo contém credenciais de demonstração solicitadas para o projeto.
-Como o repositório do GitHub é público, troque a senha antes de usar o site
-com dados reais ou compartilhar o projeto fora da apresentação escolar.
+No site publicado, o Webdev fornece automaticamente a conexão do banco por meio de DATABASE_URL. Para usar um MySQL local, é possível configurar DATABASE_URL ou as variáveis MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD e MYSQL_DATABASE. O arquivo .env.example mostra um modelo para essa configuração.
 
-VERSÃO DO PROJETO
------------------
-Este arquivo acompanha o commit publicado mais recente da Kombat Zone.
+Uma observação importante: esses dados são apenas para a conta de demonstração do projeto. Como o GitHub é público, é melhor trocar a senha se o site for usado com informações reais ou compartilhado fora da apresentação escolar.
