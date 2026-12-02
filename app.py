@@ -22,7 +22,11 @@ mysql_database = os.environ.get("MYSQL_DATABASE", "mortal_kombat")
 database_url = os.environ.get("DATABASE_URL")
 if database_url and database_url.startswith("mysql://"):
     database_url = "mysql+pymysql://" + database_url[len("mysql://"):]
-engine_options = {}
+engine_options = {
+    "pool_pre_ping": True,
+    "pool_recycle": 240,
+    "pool_timeout": 30,
+}
 if database_url:
     parsed_database_url = make_url(database_url)
     database_query = dict(parsed_database_url.query)

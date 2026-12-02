@@ -1,4 +1,5 @@
 from flask import flash, redirect, render_template, request, session, url_for
+from sqlalchemy.exc import OperationalError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from models.database import Usuario, db
@@ -150,7 +151,20 @@ def init_app(app):
         if request.method == "POST":
             email = request.form.get("email", "").strip().lower()
             senha = request.form.get("senha", "")
-            usuario = Usuario.query.filter_by(email=email).first()
+            try:
+                usuario = Usuario.query.filter_by(email=email).first()
+            except OperationalError:
+                db.session.rollback()
+                db.session.remove()
+                try:
+                    usuario = Usuario.query.filter_by(email=email).first()
+                except OperationalError:
+                    db.session.rollback()
+                    flash(
+                        "O banco está reconectando. Aguarde alguns segundos e tente novamente.",
+                        "warning",
+                    )
+                    return render_template("login.html"), 503
 
             if not usuario or not check_password_hash(usuario.senha, senha):
                 flash("Credenciais inválidas. Tente novamente.", "danger")
